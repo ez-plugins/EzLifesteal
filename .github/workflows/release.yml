@@ -73,9 +73,9 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - name: Build and install MockBukkit minecraft/v26
+      - name: Build and install MockBukkit upgrade/v26.4
         run: |
-          git clone --depth=1 --branch minecraft/v26 https://github.com/MockBukkit/MockBukkit.git /tmp/MockBukkit
+          git clone --depth=1 --branch upgrade/v26.4 https://github.com/MockBukkit/MockBukkit.git /tmp/MockBukkit
           sed -i 's/^mockbukkit\.version=$/mockbukkit.version=local/' /tmp/MockBukkit/gradle.properties
           cd /tmp/MockBukkit && GITHUB_REPOSITORY=MockBukkit/MockBukkit ./gradlew publishToMavenLocal -xtest -xjavadoc
 
@@ -86,7 +86,7 @@ jobs:
             -DgenerateBackupPoms=false
 
       - name: Build
-        run: mvn -B -ntp -DskipTests package -pl bootstrap-paper -am
+        run: mvn -B -ntp -DskipTests -Dmockbukkit.version=local package -pl bootstrap-paper -am
 
       # ──────────────────────────────────────────────────────────────────────
       #  5. EXTRACT CHANGELOG

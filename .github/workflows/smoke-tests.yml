@@ -47,15 +47,15 @@ jobs:
       fail-fast: false
       matrix:
         java-version: ['21', '25']
-        server-id: ['paper-1-21', 'paper-26-2', 'folia-1-21', 'spigot-1-21', 'spigot-26-2']
+        server-id: ['paper-1-21', 'paper-26-4', 'folia-1-21', 'spigot-1-21', 'spigot-26-4']
         include:
           - server-id: paper-1-21
             server-project: paper
             server-version: '1.21.11'
             server-download-mode: fill
-          - server-id: paper-26-2
+          - server-id: paper-26-4
             server-project: paper
-            server-version: '26.2'
+            server-version: '26.4'
             server-download-mode: fill
           - server-id: folia-1-21
             server-project: folia
@@ -65,15 +65,15 @@ jobs:
             server-project: spigot
             server-version: '1.21.11'
             server-download-mode: buildtools
-          - server-id: spigot-26-2
+          - server-id: spigot-26-4
             server-project: spigot
-            server-version: '26.2'
+            server-version: '26.4'
             server-download-mode: buildtools
         exclude:
           - java-version: '21'
-            server-id: paper-26-2
+            server-id: paper-26-4
           - java-version: '21'
-            server-id: spigot-26-2
+            server-id: spigot-26-4
 
     steps:
       - uses: actions/checkout@v6

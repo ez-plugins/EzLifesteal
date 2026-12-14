@@ -24,15 +24,15 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>21</maven.compiler.release>
-        <paper.version>1.21.11-R0.1-SNAPSHOT</paper.version>
-        <worldguard.version>7.0.13</worldguard.version>
-        <worldedit.version>7.3.12</worldedit.version>
-        <mockbukkit.artifactId>mockbukkit-v1.21</mockbukkit.artifactId>
-        <mockbukkit.version>4.110.0</mockbukkit.version>
+        <maven.compiler.release>25</maven.compiler.release>
+        <paper.version>26.4.build.67-alpha</paper.version>
+        <worldguard.version>7.0.22</worldguard.version>
+        <worldedit.version>7.4.6</worldedit.version>
+        <mockbukkit.artifactId>mockbukkit-v26.4</mockbukkit.artifactId>
+        <mockbukkit.version>dev-0be79e6</mockbukkit.version>
         <jar.version.hyphenated>${project.version}</jar.version.hyphenated>
         <junit.version>6.0.3</junit.version>
-        <mockito.version>5.2.0</mockito.version>
+        <mockito.version>5.25.0</mockito.version>
     </properties>
 
     <repositories>
@@ -127,7 +127,7 @@
             </dependency>
             <dependency>
                 <groupId>org.mockito</groupId>
-                <artifactId>mockito-inline</artifactId>
+                <artifactId>mockito-core</artifactId>
                 <version>${mockito.version}</version>
                 <scope>test</scope>
             </dependency>
@@ -168,7 +168,7 @@
                 <plugin>
                     <groupId>org.jacoco</groupId>
                     <artifactId>jacoco-maven-plugin</artifactId>
-                    <version>0.8.14</version>
+                    <version>0.8.16</version>
                 </plugin>
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
