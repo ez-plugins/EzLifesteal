@@ -12,6 +12,14 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 
 ---
 
+## [1.2.1] - 2026-12-14
+
+### Changed
+
+- Bumped plugin/module version to `1.2.1`.
+- CI, unit-test, feature-test and smoke-test lanes now target Minecraft 26.4: Paper API `26.4.build.67-alpha` with MockBukkit built from the `upgrade/v26.4` branch (Java 25 lanes). The default build remains on the Paper 1.21.11 API at Java 21 so a single jar keeps loading on 1.21 and 26.x servers.
+- Updated dependencies: WorldGuard `7.0.22`, WorldEdit `7.4.6`, Mockito `5.25.0` (`mockito-inline` replaced by `mockito-core`) and JaCoCo `0.8.16`.
+
 ## [1.2.0] - 2026-07-14
 
 ### Added
