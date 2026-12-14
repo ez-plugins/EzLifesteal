@@ -25,8 +25,14 @@ jobs:
           java-version: '25'
           cache: maven
 
+      - name: Build and install MockBukkit upgrade/v26.4
+        run: |
+          git clone --depth=1 --branch upgrade/v26.4 https://github.com/MockBukkit/MockBukkit.git /tmp/MockBukkit
+          sed -i 's/^mockbukkit\.version=$/mockbukkit.version=local/' /tmp/MockBukkit/gradle.properties
+          cd /tmp/MockBukkit && GITHUB_REPOSITORY=MockBukkit/MockBukkit ./gradlew publishToMavenLocal -xtest -xjavadoc
+
       - name: Build plugin JAR (skip tests)
-        run: mvn -B -ntp clean package -pl bootstrap-paper -am -DskipTests
+        run: mvn -B -ntp clean package -pl bootstrap-paper -am -DskipTests -Dmockbukkit.version=local
 
       - name: Upload plugin JAR artifact
         uses: actions/upload-artifact@v4
