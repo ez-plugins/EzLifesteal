@@ -122,7 +122,20 @@ public final class SchedulerAdapter {
 
     public static boolean detectFolia() {
         final String serverName = Bukkit.getServer().getName();
-        return "Folia".equalsIgnoreCase(serverName);
+        return "Folia".equalsIgnoreCase(serverName) || hasRegionizedServer();
+    }
+
+    /**
+     * Folia forks (Canvas, ShreddedPaper, etc.) report their own server name but still ship the regionized
+     * server class, which vanilla Paper does not have.
+     */
+    private static boolean hasRegionizedServer() {
+        try {
+            Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
+            return true;
+        } catch (ClassNotFoundException ignored) {
+            return false;
+        }
     }
 
     private static final class BukkitTaskHandle implements TaskHandle {
