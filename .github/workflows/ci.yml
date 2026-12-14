@@ -97,7 +97,7 @@ jobs:
           cd /tmp/MockBukkit && GITHUB_REPOSITORY=MockBukkit/MockBukkit ./gradlew publishToMavenLocal -xtest -xjavadoc
 
       - name: Publish Maven artifacts
-        run: mvn -B -ntp -DskipTests -Dmockbukkit.version=local deploy -pl bootstrap-paper -am
+        run: mvn -B -ntp -DskipTests deploy -pl bootstrap-paper -am
           -DaltDeploymentRepository=github::default::https://maven.pkg.github.com/${{ github.repository }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
