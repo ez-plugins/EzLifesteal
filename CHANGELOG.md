@@ -14,6 +14,10 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 
 ## [1.2.1] - 2026-12-14
 
+### Fixed
+
+- Plugin failed to enable on Folia forks such as Canvas (`UnsupportedOperationException` from `CraftScheduler.runTaskTimer`). Folia detection now also checks for the `RegionizedServer` class instead of relying only on the server name.
+
 ### Changed
 
 - Bumped plugin/module version to `1.2.1`.
