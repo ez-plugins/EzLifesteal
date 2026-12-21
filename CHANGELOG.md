@@ -24,6 +24,9 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 ### Changed
 
 - Add illustrated listings for heart displays, shop offers, beacon controls and staff tools.
+- Update Maven Compiler to 3.16.0, Surefire to 3.7.0, Awaitility to 4.4.0 and SLF4J Simple to 2.0.20.
+- Update CI actions for Java setup and Markdown linting.
+- Pin the Paper smoke test to 26.4.1 and retain the Java 21 / Paper 1.21.11 build baseline for compatibility.
 
 
 ---
