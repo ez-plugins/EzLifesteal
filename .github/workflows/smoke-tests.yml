@@ -55,7 +55,7 @@ jobs:
             server-download-mode: fill
           - server-id: paper-26-4
             server-project: paper
-            server-version: '26.4'
+            server-version: '26.4.1'
             server-download-mode: fill
           - server-id: folia-1-21
             server-project: folia
