@@ -33,8 +33,6 @@ import org.bukkit.event.player.PlayerInteractEvent;
  */
 public final class SpawnedBeaconListener implements Listener {
 
-    private static final String EZLS_COUNTDOWN_PREFIX = "ezls-beacon-";
-
     private final BeaconSpawnService beaconSpawnService;
     private final PluginAccessor accessor;
     private final Logger logger;
@@ -71,15 +69,8 @@ public final class SpawnedBeaconListener implements Listener {
             return;
         }
 
-        if (!countdownName.startsWith(EZLS_COUNTDOWN_PREFIX)) {
-            return;
-        }
-        // Extract the short beacon id that was embedded in the countdown name
-        // Format: "ezls-beacon-{shortId}" (shortId = first 8 chars of UUID)
-        final String shortId = countdownName.substring(EZLS_COUNTDOWN_PREFIX.length());
-
         beaconSpawnService.getActiveBeacons().stream()
-                .filter(beacon -> beacon.shortId().equals(shortId))
+                .filter(beacon -> countdownName.equals(beacon.getCountdownId()))
                 .map(beacon -> beacon.getId())
                 .forEach(beaconId -> beaconSpawnService.markAvailable(beaconId, accessor));
     }

@@ -121,7 +121,8 @@ public class BeaconReviveService {
                 strategy,
                 selectedTarget
         );
-        if (candidates.isEmpty()) {
+        final String offlineSelection = resolveOfflineSelection(candidates, strategy, selectedTarget);
+        if (candidates.isEmpty() && offlineSelection == null) {
             maybeConsumeVoucherOnFailure(heldItem);
             sendFailure(player, "beacon-revive-no-valid-target", "No banned player found near this beacon.");
             return true;
@@ -133,14 +134,14 @@ public class BeaconReviveService {
             return true;
         }
 
-        executeReviveFlow(player, heldItem, clickedBlock, candidates, manager);
+        executeReviveFlow(player, heldItem, clickedBlock, candidates, offlineSelection, manager);
         return true;
     }
 
     private void executeReviveFlow(Player player, ItemStack heldItem, Block clickedBlock,
-            List<ReviveCandidate> candidates,
+            List<ReviveCandidate> candidates, String offlineSelection,
                                    LifestealManager manager) {
-        resolveTargetCandidateAsync(candidates)
+        resolveTargetCandidateAsync(candidates, offlineSelection)
                 .thenCompose(optionalCandidate -> {
                     if (optionalCandidate.isEmpty()) {
                         return CompletableFuture.completedFuture(BeaconReviveResult.noTarget());
@@ -233,9 +234,22 @@ public class BeaconReviveService {
         });
     }
 
-    private CompletableFuture<Optional<ReviveCandidate>> resolveTargetCandidateAsync(List<ReviveCandidate> candidates) {
+    private CompletableFuture<Optional<ReviveCandidate>> resolveTargetCandidateAsync(
+            List<ReviveCandidate> candidates, String offlineSelection) {
         return CompletableFuture.supplyAsync(() -> {
             final BanRepository banRepository = plugin.getBanRepository();
+            if (offlineSelection != null && banRepository != null) {
+                try {
+                    return banRepository.loadActiveBans().stream()
+                            .filter(record -> record.getPlayerName() != null
+                                    && record.getPlayerName().equalsIgnoreCase(offlineSelection))
+                            .map(record -> new ReviveCandidate(record.getUniqueId(), record.getPlayerName(), 0, false))
+                            .findFirst();
+                }
+                catch (StorageException exception) {
+                    throw new CompletionException(exception);
+                }
+            }
             for (ReviveCandidate candidate : candidates) {
                 if (candidate.bukkitBanned()) {
                     return Optional.of(candidate);
@@ -254,6 +268,12 @@ public class BeaconReviveService {
             }
             return Optional.empty();
         }, plugin.getLifestealManager().getPlugin().getStorageExecutor());
+    }
+
+    private String resolveOfflineSelection(List<ReviveCandidate> candidates, ReviveTargetStrategy strategy,
+            String selectedTarget) {
+        return candidates.isEmpty() && strategy.requiresCommandSelection() && selectedTarget != null
+                && Bukkit.getPlayerExact(selectedTarget) == null ? selectedTarget : null;
     }
 
     private List<ReviveCandidate> collectCandidates(Player interactor,
@@ -445,7 +465,8 @@ public class BeaconReviveService {
                     strategy,
                     selectedTarget
             );
-            if (candidates.isEmpty()) {
+            final String offlineSelection = resolveOfflineSelection(candidates, strategy, selectedTarget);
+            if (candidates.isEmpty() && offlineSelection == null) {
                 sendFailure(player, "beacon-revive-no-valid-target", "No banned player found near this beacon.");
                 return;
             }
@@ -454,7 +475,7 @@ public class BeaconReviveService {
                 sendFailure(player, "beacon-revive-failure", "Revive service is currently unavailable.");
                 return;
             }
-            executeReviveFlow(player, heldItem, clickedBlock, candidates, manager);
+            executeReviveFlow(player, heldItem, clickedBlock, candidates, offlineSelection, manager);
         }, holdTicks);
         if (taskHandle != null) {
             PENDING_REVIVES.put(player.getUniqueId(),

@@ -1187,11 +1187,11 @@ public final class DefaultPluginRuntimeServices {
                 .add("Storage backend: "
                         + (storageService != null ? storageService.getStorageSummary() : storageSummary) + ".");
         lines.add("Messages language: " + activeLanguage + ".");
-        if (globalLifestealEnabled) {
+        if (isGlobalLifestealEnabled()) {
             final StringBuilder lifesteal = new StringBuilder("Global lifesteal: enabled (");
-            lifesteal.append(formatDouble(heartsPerKill)).append(" hearts/kill, ");
-            lifesteal.append(formatDouble(heartsLostOnDeath)).append(" hearts lost on death");
-            if (banWhenZeroHearts) {
+            lifesteal.append(formatDouble(getHeartsPerKill())).append(" hearts/kill, ");
+            lifesteal.append(formatDouble(getHeartsLostOnDeath())).append(" hearts lost on death");
+            if (isBanWhenZeroHearts()) {
                 lifesteal.append(", zero-heart bans enabled");
             }
             lifesteal.append(").");
@@ -1221,7 +1221,8 @@ public final class DefaultPluginRuntimeServices {
         }
         lines.add("Leaderboard hologram: " + (hologramPlaced ? "placed" : "not placed") + ".");
         lines.add("PlaceholderAPI expansion: " + (placeholderExpansion != null ? "registered." : "not registered."));
-        lines.add(killStreakSettings != null ? killStreakSettings.summary() : "Kill streaks: disabled.");
+        final KillStreakSettings currentKillStreakSettings = getKillStreakSettings();
+        lines.add(currentKillStreakSettings != null ? currentKillStreakSettings.summary() : "Kill streaks: disabled.");
         if (combatLogoutProtectionEnabled) {
             final double tagSeconds = combatLogoutTagDurationMillis / 1000.0;
             lines.add("Combat logout protection: enabled (" + formatDouble(tagSeconds) + "s tag window).");
@@ -1404,6 +1405,26 @@ public final class DefaultPluginRuntimeServices {
 
     public void setSmurfDetector(SmurfDetector detector) {
         this.smurfDetector = detector;
+    }
+
+    /** Applies settings used by listeners and zero-heart enforcement during startup and reload. */
+    public void applyOperationalSettings(
+            LifestealSettingsFactory.LifestealSettings settings,
+            AdminSettingsFactory.AdminSettings adminSettings
+    ) {
+        final LifestealConfigAdapter adapter = getLifestealConfigAdapter();
+        combatLogoutProtectionEnabled = adapter.getBoolean("combat-logout-protection.enabled", false);
+        final double seconds = adapter.getDouble("combat-logout-protection.tag-duration-seconds", 15.0);
+        combatLogoutTagDurationMillis = Double.isFinite(seconds) ? Math.max(1L, (long) (seconds * 1000)) : 15000L;
+        zeroHeartCommands = settings.zeroHeartCommands();
+        zeroHeartBanMessage = adapter.getString("zero-heart-ban-message", "You have run out of hearts.");
+        zeroHeartKickMessage = adapter.getString("zero-heart-kick-message", "You have run out of hearts.");
+        smurfDetectionEnabled = getSmurfConfigAdapter().getBoolean("enabled", true);
+        restrictSmurfAlertsToAdmins = adminSettings.restrictSmurfAlertsToAdmins();
+        if (playerListener != null) {
+            playerListener.updateSettings(zeroHeartBanMessage, zeroHeartKickMessage,
+                    combatLogoutProtectionEnabled, combatLogoutTagDurationMillis);
+        }
     }
 
     public String getZeroHeartBanMessage() {
@@ -1762,7 +1783,7 @@ public final class DefaultPluginRuntimeServices {
     }
 
     public KillStreakSettings getKillStreakSettings() {
-        return killStreakSettings;
+        return gameplayState.getKillStreakSettings();
     }
 
     public boolean isLifestealEnabledInWorld(String worldName) {

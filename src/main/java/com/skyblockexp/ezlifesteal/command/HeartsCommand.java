@@ -15,7 +15,7 @@ public class HeartsCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         final String[] delegatedArgs = new String[(args == null ? 0 : args.length) + 1];
-        delegatedArgs[0] = "hearts";
+        delegatedArgs[0] = args == null || args.length == 0 ? "shop" : "hearts";
         if (args != null && args.length > 0) {
             System.arraycopy(args, 0, delegatedArgs, 1, args.length);
         }

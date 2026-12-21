@@ -146,7 +146,9 @@ public final class SeasonsIntegration {
             if ("equals".equals(name) && args != null && args.length == 1) {
                 return proxy == args[0];
             }
-            if ("onRegister".equals(name) && method.getParameterCount() == 1) {
+            // SeasonResetListener handles the reset event, so the lifecycle callback must not reset twice.
+            if (("onRegister".equals(name) && method.getParameterCount() == 1)
+                    || ("onSeasonReset".equals(name) && method.getParameterCount() == 4)) {
                 return null;
             }
             throw new UnsupportedOperationException("Unsupported lifecycle method: " + name);

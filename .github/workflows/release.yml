@@ -137,16 +137,15 @@ jobs:
           VERSION="${{ steps.meta.outputs.version }}"
           JAR="bootstrap-paper/target/ezlifesteal-v${VERSION}.jar"
 
-          # Fetch Minecraft 1.21+ release game versions from the Modrinth tag API.
-          # startswith("1.") is used so that 2026+ versions (26.x) are never matched.
+          # Include both 1.21+ and the newer year-based Minecraft release numbering.
           # A User-Agent is required by Modrinth policy (https://docs.modrinth.com/api/#user-agents).
           GAME_VERSIONS=$(curl -sf \
             -H "User-Agent: EzLifesteal-release-workflow/1.0 (github.com/${{ github.repository }})" \
             "https://api.modrinth.com/v2/tag/game_version" | \
             jq -c '[.[] |
               select(.version_type == "release") |
-              select(.version | startswith("1.")) |
-              select(.version | split(".") | .[1] | tonumber >= 21) |
+              select(.version | test("^(1\\.[0-9]+|[2-9][0-9]\\.[0-9]+)(\\.[0-9]+)?$")) |
+              select(.version | split(".") | ((.[0] | tonumber) > 1 or (.[1] | tonumber) >= 21)) |
               .version
             ]')
 
@@ -166,7 +165,9 @@ jobs:
                 {project_id: "DKY9btbd", dependency_type: "optional"},
                 {project_id: "UNGj0zYA", dependency_type: "optional"},
                 {project_id: "rCku0I4l", dependency_type: "optional"},
-                {project_id: "2NJKwgXC", dependency_type: "optional"}
+                {project_id: "2NJKwgXC", dependency_type: "optional"},
+                {project_id: "trDfzeaq", dependency_type: "optional"},
+                {project_id: "rQtkf57Y", dependency_type: "optional"}
               ],
               game_versions:  $game_versions,
               version_type:   "release",

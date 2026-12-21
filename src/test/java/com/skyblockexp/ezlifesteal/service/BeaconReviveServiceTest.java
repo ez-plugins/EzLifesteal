@@ -7,9 +7,11 @@ import com.skyblockexp.ezlifesteal.heart.Heart;
 import com.skyblockexp.ezlifesteal.heart.HeartRegistry;
 import com.skyblockexp.ezlifesteal.model.LifestealProfile;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
+import com.skyblockexp.ezlifesteal.storage.BanRecord;
 import com.skyblockexp.ezlifesteal.storage.repository.BanRepository;
 import com.skyblockexp.ezlifesteal.util.ban.PlatformBanAdapter;
 import java.util.List;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -29,6 +31,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -68,8 +72,9 @@ class BeaconReviveServiceTest {
                 service.resolveStrategy("command_selection"));
     }
 
-    @Test
-    void tryHandleBeaconInteractRevivesTargetAndConsumesVoucher() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void tryHandleBeaconInteractRevivesTargetAndConsumesVoucher(boolean targetOnline) throws Exception {
         PluginAccessor plugin = basePlugin();
         ReviveAnimationService reviveAnimationService = mock(ReviveAnimationService.class);
         BeaconReviveService service = new BeaconReviveService(plugin, reviveAnimationService);
@@ -123,7 +128,9 @@ class BeaconReviveServiceTest {
         when(beacon.getType()).thenReturn(Material.BEACON);
         when(beacon.getLocation()).thenReturn(beaconLocation);
         when(interactor.getWorld()).thenReturn(world);
-        when(world.getPlayers()).thenReturn(List.of(interactor, target));
+        when(world.getPlayers()).thenReturn(targetOnline ? List.of(interactor, target) : List.of(interactor));
+        BanRecord ban = new BanRecord(target.getUniqueId(), "target", "test", "test", Instant.EPOCH, null, true);
+        when(banRepository.loadActiveBans()).thenReturn(List.of(ban));
         when(target.getLocation()).thenReturn(targetLocation);
         when(beaconLocation.distanceSquared(targetLocation)).thenReturn(1.0D);
 

@@ -26,8 +26,7 @@ public final class TeamsApiTeamResolver {
             return Optional.empty();
         }
         try {
-            final Class<?> teamsApiClass = Class.forName("com.skyblockexp.teamsapi.TeamsAPI",
-                    false, runtime.getClassLoader());
+            final Class<?> teamsApiClass = TeamsApiAccess.load(runtime.getClassLoader());
             final Method isAvailable = teamsApiClass.getMethod("isAvailable");
             final Object availableResult = isAvailable.invoke(null);
             if (!(availableResult instanceof Boolean) || !((Boolean) availableResult)) {
@@ -210,8 +209,7 @@ public final class TeamsApiTeamResolver {
     // -------------------------------------------------------------------------
 
     private Object getTeamsService() throws ReflectiveOperationException {
-        final Class<?> teamsApiClass = Class.forName("com.skyblockexp.teamsapi.TeamsAPI",
-                false, runtime.getClassLoader());
+        final Class<?> teamsApiClass = TeamsApiAccess.load(runtime.getClassLoader());
         final Method isAvailable = teamsApiClass.getMethod("isAvailable");
         final Object availableResult = isAvailable.invoke(null);
         if (!(availableResult instanceof Boolean) || !((Boolean) availableResult)) {
