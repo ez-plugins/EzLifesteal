@@ -10,6 +10,22 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-21
+
+### Fixed
+
+- Register standalone heart shop, revive and beacon commands on Paper.
+- Preserve loaded heart profiles and display managers across configuration reloads.
+- Allow command-selected offline banned players to be revived at a beacon.
+- Resolve current and legacy TeamsAPI entry points for team bypass and bank integrations.
+- Respect custom EzCountdown prefixes when finishing beacon warm-ups.
+- Prevent duplicate season resets and correct staff menu and withdrawal command handling.
+
+### Changed
+
+- Add illustrated listings for heart displays, shop offers, beacon controls and staff tools.
+
+
 ---
 
 ## [1.2.2] - 2026-12-15

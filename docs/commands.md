@@ -30,7 +30,7 @@ This page lists all player, moderator, and admin commands exposed by EzLifesteal
 | --- | --- | --- |
 | `/lifesteal top [page]` | Shows the heart leaderboard with pagination. | `lifesteal.top` |
 | `/lifesteal transfer <player> <amount>` | Transfers hearts to another player (respecting minimum constraints). | `lifesteal.transfer` |
-| `/lifesteal withdraw <amount>` | Withdraws hearts from your own count as a heart voucher item. | `lifesteal.withdraw` |
+| `/lifesteal withdraw` | Withdraws one configured basic heart voucher from your heart count. | `lifesteal.withdraw` |
 | `/lifesteal teambank balance` | Shows your current team heart bank balance. | `lifesteal.teambank.balance` |
 | `/lifesteal teambank deposit <amount>` | Deposits hearts from your profile into your team's shared bank. | `lifesteal.teambank.deposit` |
 | `/lifesteal teambank withdraw <amount>` | Withdraws hearts from your team's shared bank into your profile. | `lifesteal.teambank.withdraw` |

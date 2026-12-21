@@ -31,6 +31,10 @@ public class WithdrawSubcommand implements Subcommand {
         if (!context.requirePermissionPublic(sender, "lifesteal.withdraw", "lifesteal.admin")) {
             return true;
         }
+        if (args.length > 1) {
+            sender.sendMessage(ChatColor.RED + "Usage: /" + label + " withdraw");
+            return true;
+        }
 
         final PluginAccessor plugin = context.getPluginAccessorPublic();
         final LifestealManager manager = plugin.getLifestealManager();

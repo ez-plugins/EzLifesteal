@@ -42,6 +42,14 @@ import static org.mockito.Mockito.when;
 
 class SeasonsIntegrationTest {
 
+    @Test
+    void lifecycleProxyAcceptsSeasonResetWhenEventListenerHandlesTheReset() {
+        SeasonsIntegration integration = new SeasonsIntegration(mock(EzLifestealPlugin.class));
+        LifecycleIntegration proxy = (LifecycleIntegration) integration.createLifecycleProxy(LifecycleIntegration.class);
+
+        proxy.onSeasonReset(1L, 2L, 3L, "test");
+    }
+
     private EzLifestealPlugin plugin;
 
     private DefaultPluginRuntimeServices runtime;
@@ -332,6 +340,9 @@ class SeasonsIntegrationTest {
         void onRegister(Object api);
 
         void onUnregister();
+
+        default void onSeasonReset(long previous, long current, long next, String reason) {
+        }
     }
 
     static class LifecycleSeasonsApi {

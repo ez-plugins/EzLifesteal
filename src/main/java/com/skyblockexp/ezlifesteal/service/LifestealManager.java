@@ -125,6 +125,23 @@ public class LifestealManager {
         return profiles.computeIfAbsent(uniqueId, id -> new LifestealProfile(id, defaultHearts));
     }
 
+    /** Retains online profiles across a configuration reload and applies the new bounds. */
+    public void inheritLoadedProfiles(LifestealManager previousManager) {
+        previousManager.getLoadedProfilesSnapshot().forEach(profile -> {
+            final double current = profile.getHearts();
+            final double adjusted = HeartValueSanitizer.sanitize(current, minHearts, defaultHearts, maxHearts);
+            if (Double.compare(current, adjusted) != 0) {
+                profile.setHearts(adjusted);
+            }
+            profiles.put(profile.getUniqueId(), profile);
+        });
+    }
+
+    /** Returns the currently loaded profiles without exposing the manager's map. */
+    public List<LifestealProfile> getLoadedProfilesSnapshot() {
+        return List.copyOf(profiles.values());
+    }
+
     public void applyHearts(Player player, LifestealProfile profile) {
         final double maxHealth = Math.max(2.0, Math.min(maxHearts * 2.0, profile.getHearts() * 2.0));
         final Attribute resolvedAttribute = healthAttributeResolver.resolveMaxHealthAttribute();

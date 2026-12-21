@@ -20,7 +20,7 @@ public class SmurfSubcommand implements Subcommand {
             return true;
         }
         final PluginAccessor plugin = context.getPluginAccessorPublic();
-        if (plugin instanceof EzLifestealPlugin ez) {
+        if (plugin != null && plugin.getPlugin() instanceof EzLifestealPlugin ez) {
             SmurfGuiManager.openManagement(ez, player);
         }
         return true;

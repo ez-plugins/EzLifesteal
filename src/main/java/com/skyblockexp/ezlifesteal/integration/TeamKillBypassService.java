@@ -31,8 +31,7 @@ public final class TeamKillBypassService {
             return false;
         }
         try {
-            final Class<?> teamsApiClass = Class.forName("com.skyblockexp.teamsapi.TeamsAPI",
-                    false, runtime.getClassLoader());
+            final Class<?> teamsApiClass = TeamsApiAccess.load(runtime.getClassLoader());
             final Method isAvailable = teamsApiClass.getMethod("isAvailable");
             final Object availableResult = isAvailable.invoke(null);
             if (!(availableResult instanceof Boolean) || !((Boolean) availableResult)) {

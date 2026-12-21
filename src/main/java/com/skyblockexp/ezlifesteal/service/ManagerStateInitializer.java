@@ -27,6 +27,7 @@ public class ManagerStateInitializer {
             KillStreakSettings killStreakSettings,
             KillStreakManager existingKillStreakManager
     ) {
+        final LifestealManager previousManager = managerState.getLifestealManager();
         final LifestealManager lifestealManager = new LifestealManager(
                 plugin,
                 profileRepository,
@@ -37,6 +38,9 @@ public class ManagerStateInitializer {
                 lifestealSettings.applyHealthScale(),
                 lifestealSettings.healthScale()
         );
+        if (previousManager != null) {
+            lifestealManager.inheritLoadedProfiles(previousManager);
+        }
 
         KillStreakManager killStreakManager = existingKillStreakManager;
         if (killStreakManager == null) {
@@ -46,7 +50,11 @@ public class ManagerStateInitializer {
 
         managerState.setLifestealManager(lifestealManager);
         managerState.setKillStreakManager(killStreakManager);
-        managerState.setHeartOverlayManager(new HeartOverlayManager(plugin));
-        managerState.setTopHologramManager(new TopHologramManager(plugin));
+        if (managerState.getHeartOverlayManager() == null) {
+            managerState.setHeartOverlayManager(new HeartOverlayManager(plugin));
+        }
+        if (managerState.getTopHologramManager() == null) {
+            managerState.setTopHologramManager(new TopHologramManager(plugin));
+        }
     }
 }

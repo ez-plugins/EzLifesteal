@@ -16,7 +16,7 @@ import static org.mockito.Mockito.when;
 class HeartsCommandTest {
 
     @Test
-    void delegatesToLifestealHeartsSubcommandWithoutArgs() {
+    void opensShopWithoutArgs() {
         LifestealCommand lifestealCommand = mock(LifestealCommand.class);
         HeartsCommand heartsCommand = new HeartsCommand(lifestealCommand);
         CommandSender sender = mock(CommandSender.class);
@@ -28,7 +28,7 @@ class HeartsCommandTest {
 
         assertTrue(handled);
         verify(lifestealCommand).onCommand(eq(sender), eq(command), eq("hearts"),
-                argThat(args -> Arrays.equals(args, new String[]{"hearts"})));
+                argThat(args -> Arrays.equals(args, new String[]{"shop"})));
     }
 
     @Test

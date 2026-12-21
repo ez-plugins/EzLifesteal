@@ -40,11 +40,11 @@ public final class EzCountdownBeaconHook implements BeaconCountdownProvider {
         if (api == null) {
             return Optional.empty();
         }
+        final String effectivePrefix = (settings.namePrefix() != null && !settings.namePrefix().isBlank())
+                ? settings.namePrefix()
+                : COUNTDOWN_PREFIX;
+        final String countdownName = effectivePrefix + beaconShortId;
         try {
-            final String effectivePrefix = (settings.namePrefix() != null && !settings.namePrefix().isBlank())
-                    ? settings.namePrefix()
-                    : COUNTDOWN_PREFIX;
-            final String countdownName = effectivePrefix + beaconShortId;
             final Set<DisplayType> displayTypeSet = parseDisplayTypes(settings.displayTypes());
             final String formatMessage = settings.formatMessage() != null && !settings.formatMessage().isEmpty()
                     ? settings.formatMessage()
@@ -84,7 +84,7 @@ public final class EzCountdownBeaconHook implements BeaconCountdownProvider {
         } catch (DuplicateCountdownException exception) {
             logger.warning("EzCountdown: duplicate countdown '" + exception.getCountdownName()
                     + "' for beacon " + beaconShortId + "; attempting to reuse.");
-            return Optional.of(COUNTDOWN_PREFIX + beaconShortId);
+            return Optional.of(countdownName);
         } catch (EzCountdownException exception) {
             logger.warning("Failed to start EzCountdown for beacon "
                     + beaconShortId + ": " + exception.getMessage());

@@ -18,6 +18,19 @@ import static org.mockito.Mockito.when;
 class WithdrawSubcommandTest {
 
     @Test
+    void unexpectedAmountShowsUsageWithoutWithdrawing() {
+        LifestealCommand context = Mockito.mock(LifestealCommand.class);
+        HeartWithdrawService service = Mockito.mock(HeartWithdrawService.class);
+        Player sender = Mockito.mock(Player.class);
+        when(context.requirePermissionPublic(any(), anyString(), any())).thenReturn(true);
+
+        new WithdrawSubcommand(service).execute(sender, null, "lifesteal", new String[]{"withdraw", "2"}, context);
+
+        verify(sender).sendMessage(anyString());
+        Mockito.verifyNoInteractions(service);
+    }
+
+    @Test
     void withdrawSuccessfulSendsHeartStatusToPlayer() {
         PluginAccessor plugin = Mockito.mock(PluginAccessor.class);
         LifestealManager manager = Mockito.mock(LifestealManager.class);

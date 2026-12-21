@@ -42,6 +42,7 @@ public class ManagerService {
                 adminSettingsFactory.create(runtime.getAdminConfigAdapter());
         final LifestealSettingsFactory.LifestealSettings lifestealSettings =
                 lifestealSettingsFactory.create(runtime.getLifestealConfigAdapter());
+        runtime.applyOperationalSettings(lifestealSettings, adminSettings);
         final SmurfSettingsFactory.SmurfSettings smurfSettings = smurfSettingsFactory.create(
                 runtime.getSmurfConfigAdapter(),
                 runtime.getMessageService(),

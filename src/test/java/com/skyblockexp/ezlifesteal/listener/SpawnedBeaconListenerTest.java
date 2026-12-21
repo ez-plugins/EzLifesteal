@@ -91,12 +91,12 @@ class SpawnedBeaconListenerTest {
         String shortId = beaconId.toString().substring(0, 8);
 
         SpawnedBeacon beacon = mock(SpawnedBeacon.class);
-        when(beacon.shortId()).thenReturn(shortId);
+        when(beacon.getCountdownId()).thenReturn("custom-beacon-" + shortId);
         when(beacon.getId()).thenReturn(beaconId);
         when(beaconSpawnService.getActiveBeacons()).thenReturn(List.of(beacon));
 
         Countdown countdown = mock(Countdown.class);
-        when(countdown.getName()).thenReturn("ezls-beacon-" + shortId);
+        when(countdown.getName()).thenReturn("custom-beacon-" + shortId);
         CountdownEndEvent event = new CountdownEndEvent(countdown);
 
         listener.onCountdownEnd(event);
