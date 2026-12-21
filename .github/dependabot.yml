@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # Keep the shared build API on 1.21 for Java 21 and older server support.
+    ignore:
+      - dependency-name: "io.papermc.paper:paper-api"
+        versions: [">=26.0"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
