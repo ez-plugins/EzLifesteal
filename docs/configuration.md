@@ -37,6 +37,7 @@ This is the high-level map for all EzLifesteal YAML files.
 
 ## Dedicated Option References
 
+- [Gameplay presets](./presets.md)
 - [Lifesteal core reference](./config/lifesteal.md)
 - [Heart drops reference](./config/drops.md)
 - [World scoping reference](./config/worlds.md)

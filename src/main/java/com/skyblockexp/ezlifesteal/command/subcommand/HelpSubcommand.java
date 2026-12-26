@@ -145,6 +145,7 @@ public class HelpSubcommand implements Subcommand {
         descriptions.put("giveheart", "Give configured heart items to a player.");
         descriptions.put("withdraw", "Withdraw one heart into a voucher item.");
         descriptions.put("reload", "Reload plugin configuration and services.");
+        descriptions.put("preset", "List, preview and apply gameplay presets.");
         descriptions.put("hologram", "Manage the top leaderboard hologram.");
         descriptions.put("beacon", "Manage revive beacon whitelist and runtime requirements.");
         descriptions.put("smurf", "Open smurf management tools.");

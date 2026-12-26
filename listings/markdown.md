@@ -1,12 +1,26 @@
-# EzLifesteal
+**Current release (1.3.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Older Minecraft versions listed on this project belong to old releases.
 
 Build a configurable Lifesteal SMP with heart progression, tradeable vouchers, staff tools and timed revive events. Designed for Paper servers with optional integrations.
 
 ![Live heart display](https://raw.githubusercontent.com/ez-plugins/EzLifesteal/30af5eaf969c4e7b684bb1b24ffb05ab7bce27f2/listings/images/heart-overlay.jpg)
 
+## Pick your play style in one command
+
+| Preset | Start | Lowest | Per kill / death | Losing your last heart |
+|---|---|---|---|---|
+| **lifesteal** (default) | 10 | 1 | +1 / -1 | Banned until revived |
+| **casual** | 12 | 6 | +1 / -1 | No bans |
+| **hardcore** | 8 | 1 | +0.5 / -2 | Banned until revived |
+
+1. `/lifesteal preset` lists the presets.
+2. `/lifesteal preset casual` shows what would change.
+3. `/lifesteal preset casual confirm` applies it, with a backup and no restart.
+
+Edit presets.yml to tune them or add your own. [Preset guide](https://github.com/ez-plugins/EzLifesteal/blob/main/docs/presets.md)
+
 ## Configure your gameplay
 
-Set starting, minimum and maximum hearts, heart gain on kills and loss on death. Use lifesteal-worlds.yml for per-world overrides, configure mob heart drops and choose whether zero hearts triggers a ban.
+Set starting, minimum and maximum hearts, heart gain on kills and loss on death. Use lifesteal-worlds.yml for per-world overrides, configure mob heart drops and choose whether losing the last heart bans the player (on by default).
 
 Combat logout protection uses a configurable tag window. Kill streak milestones can grant items, run commands, broadcast rewards or pay through Vault.
 
@@ -58,10 +72,6 @@ Choose an action bar or boss bar in features.yml. Place a refreshing leaderboard
 | [PvPIndex Factions](https://modrinth.com/plugin/pvpindex-factions) | Faction membership through Teams API |
 
 EzLifesteal starts without these integrations. Enable team kill bypass in lifesteal-core.yml to skip heart changes between teammates.
-
-## Configuration presets
-
-**Casual SMP** — Start with 12 hearts, set a floor of 6 and disable zero-heart bans. **Hardcore Grind** — Start with 8 hearts, gain half a heart per kill and lose two per death. Adjust the settings in lifesteal-core.yml and world overrides in lifesteal-worlds.yml.
 
 ## Getting started
 

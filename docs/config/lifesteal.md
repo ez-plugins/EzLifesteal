@@ -130,8 +130,11 @@ team-bank:
 ### `ban-when-zero-hearts`
 
 - Type: boolean
-- Default: `false`
-- When `true`, any player whose hearts reach zero is banned. Set to `false` to kick instead.
+- Default: `true` in the generated file (`false` if the key is removed)
+- When `true`, a player who loses their last heart is banned until revived, even if `min-hearts` is above zero.
+  When `false`, the player stays at `min-hearts` and keeps playing.
+- Existing installations keep the value already in `lifesteal-core.yml`.
+- **Casual preset:** `/lifesteal preset casual confirm`. See [Presets](../presets.md).
 
 ### `zero-heart-ban-message`
 
@@ -143,13 +146,14 @@ team-bank:
 
 - Type: string
 - Default: `"You have run out of hearts."`
-- Message sent when kicking a player at zero hearts (used when `ban-when-zero-hearts` is `false`).
+- Message sent when kicking a player as the zero-heart ban is applied.
 
 ### `zero-heart-commands`
 
 - Type: list of strings
 - Default: `[]` (disabled)
-- Console commands executed when a player reaches zero hearts, before the ban or kick. Supports placeholders:
+- Console commands executed when a player reaches zero hearts and `ban-when-zero-hearts` is `false`.
+  They do not run when the player is banned. Supports placeholders:
   - `%player%` / `%player_uuid%` — the eliminated player
   - `%killer%` / `%killer_uuid%` — the killer (empty for non-PvP deaths)
   - `%hearts%` / `%remaining_hearts%`
