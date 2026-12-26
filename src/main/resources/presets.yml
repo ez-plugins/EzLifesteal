@@ -1,0 +1,40 @@
+# ==============================================================
+# EzLifesteal - Gameplay presets
+# ==============================================================
+# In game or from the console:
+#   /lifesteal preset                    list the presets
+#   /lifesteal preset <name>             preview what would change
+#   /lifesteal preset <name> confirm     apply and reload
+#
+# A preset writes its settings into lifesteal-core.yml. The previous
+# file is kept as lifesteal-core.yml.bak. You can edit these presets
+# or add your own; settings are lifesteal-core.yml keys.
+
+presets:
+  lifesteal:
+    description: "Classic lifesteal. Losing your last heart bans you until revived."
+    settings:
+      default-hearts: 10.0
+      min-hearts: 1.0
+      max-hearts: 40.0
+      hearts-per-kill: 1.0
+      hearts-lost-on-death: 1.0
+      ban-when-zero-hearts: true
+  casual:
+    description: "No elimination. Players start with 12 hearts and never drop below 6."
+    settings:
+      default-hearts: 12.0
+      min-hearts: 6.0
+      max-hearts: 40.0
+      hearts-per-kill: 1.0
+      hearts-lost-on-death: 1.0
+      ban-when-zero-hearts: false
+  hardcore:
+    description: "Fast elimination. Start with 8 hearts, lose 2 per death, gain half per kill."
+    settings:
+      default-hearts: 8.0
+      min-hearts: 1.0
+      max-hearts: 40.0
+      hearts-per-kill: 0.5
+      hearts-lost-on-death: 2.0
+      ban-when-zero-hearts: true

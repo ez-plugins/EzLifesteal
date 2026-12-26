@@ -50,4 +50,33 @@ class CombatTagServiceTest {
         verify(plugin).executeZeroHeartCommands(player, null, 0.0);
         verify(banService, never()).applyBanWithStorage(any(), any(), any());
     }
+
+    @Test
+    void handleCombatLogoutBansWhenMinHeartsFloorHidesZero() {
+        PluginAccessor plugin = mock(PluginAccessor.class);
+        BanEnforcementService banService = mock(BanEnforcementService.class);
+        LifestealManager manager = mock(LifestealManager.class);
+        Player player = mock(Player.class);
+        World world = mock(World.class);
+        UUID playerId = UUID.randomUUID();
+        LifestealProfile profile = new LifestealProfile(playerId, 1.0);
+
+        when(player.getUniqueId()).thenReturn(playerId);
+        when(player.getWorld()).thenReturn(world);
+        when(world.getName()).thenReturn("world");
+        when(player.getName()).thenReturn("combat");
+        when(plugin.getLifestealManager()).thenReturn(manager);
+        when(plugin.getLogger()).thenReturn(mock(Logger.class));
+        when(plugin.getMessageService()).thenReturn(mock(MessageService.class));
+        when(plugin.getHeartsLostOnDeath("world")).thenReturn(1.0);
+        when(plugin.isBanWhenZeroHearts("world")).thenReturn(true);
+        when(manager.getLoadedProfile(playerId)).thenReturn(Optional.of(profile));
+        when(manager.getMinHearts()).thenReturn(1.0);
+        when(manager.saveProfileAsync(profile)).thenReturn(CompletableFuture.completedFuture(null));
+
+        CombatTagService service = new CombatTagService(plugin, banService, "out", "out", true, 60_000L);
+        service.handleCombatLogout(player);
+
+        verify(banService).applyBanWithStorage(player, "out", "out");
+    }
 }

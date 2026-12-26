@@ -81,6 +81,7 @@ class ConfigServiceTest {
                 "lifesteal-worlds.yml",
                 "lifesteal-mobs.yml",
                 "lifesteal-killstreaks.yml",
+                "presets.yml",
                 "hearts.yml",
                 "shop.yml",
                 "features.yml",

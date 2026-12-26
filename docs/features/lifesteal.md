@@ -25,7 +25,7 @@ The lifesteal mechanic awards the killer hearts and deducts them from the victim
 1. Player A kills Player B in PvP.
 2. Player A receives `hearts-per-kill` additional hearts (clamped by `max-hearts`).
 3. Player B loses `hearts-lost-on-death` hearts.
-4. If Player B's hearts reach zero, they are either banned or kicked depending on `ban-when-zero-hearts`.
+4. If Player B's hearts reach zero, they are banned if `ban-when-zero-hearts` is `true`.
 
 Heart amounts support decimals for fine-grained balancing (e.g. `0.5` hearts per kill in a soft season).
 
@@ -39,7 +39,7 @@ Set the master switch in `lifesteal-core.yml`:
 global-enabled: true
 default-hearts: 10
 max-hearts: 20
-min-hearts: 0
+min-hearts: 1
 hearts-per-kill: 1.0
 hearts-lost-on-death: 1.0
 ```
@@ -50,17 +50,18 @@ hearts-lost-on-death: 1.0
 
 ## Zero-heart policy
 
-When a player's hearts hit zero they can be banned (standard lifesteal) or merely kicked:
+When a player loses their last heart they are banned until revived. This is the default:
 
 ```yaml
 ban-when-zero-hearts: true
 zero-heart-ban-message: "You have run out of hearts."
-# Console commands run before the ban/kick — %player%, %killer%, %hearts% supported
-zero-heart-commands:
-  - "broadcast &c%player% has been eliminated by %killer%!"
 ```
 
-Set `ban-when-zero-hearts: false` to kick without a game ban (softer season style).
+### Casual preset
+
+For a server without elimination, run `/lifesteal preset casual confirm`. See [Presets](../presets.md).
+
+With bans off, `zero-heart-commands` run when a player loses their last heart (`%player%`, `%killer%`, `%hearts%`).
 
 ---
 

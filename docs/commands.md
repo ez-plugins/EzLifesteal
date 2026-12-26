@@ -79,6 +79,7 @@ These subcommands manage both whitelisted beacon blocks and plugin-spawned beaco
 | Command | Description | Permission |
 | --- | --- | --- |
 | `/lifesteal reload` | Reloads plugin config/runtime services. | `lifesteal.reload` |
+| `/lifesteal preset [name] [confirm]` | Lists, previews or applies a [gameplay preset](presets.md). | `lifesteal.preset` |
 | `/lifesteal test <kill\|death>` | Simulates kill/death lifesteal flows for validation. | `lifesteal.test` |
 
 ## Standalone Commands

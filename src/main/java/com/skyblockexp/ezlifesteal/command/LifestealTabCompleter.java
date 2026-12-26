@@ -66,6 +66,9 @@ public class LifestealTabCompleter implements TabCompleter {
                 case "beacon": {
                     return filter(List.of("add", "remove", "list", "clear", "spawn", "despawn", "spawns"), prefix);
                 }
+                case "preset": {
+                    return filter(List.of("lifesteal", "casual", "hardcore"), prefix);
+                }
                 case "test": {
                     return filter(List.of("kill", "death"), prefix);
                 }
@@ -78,6 +81,10 @@ public class LifestealTabCompleter implements TabCompleter {
                 default:
                     return Collections.emptyList();
             }
+        }
+
+        if (sub.equals("preset") && args.length == 3) {
+            return filter(List.of("confirm"), args[2] == null ? "" : args[2]);
         }
 
         // beacon: third arg is world (spawn) or short-id / "all" (despawn)

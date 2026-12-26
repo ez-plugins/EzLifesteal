@@ -21,7 +21,7 @@ kill streaks, smurf detection, and optional EzSeasons integration for seasonal r
 | --- | --- |
 | Lifesteal on kill/death | Configurable hearts gained/lost per PvP interaction |
 | Per-world overrides | Different lifesteal rates per world |
-| Ban on zero hearts | Optionally bans players who reach zero hearts |
+| Ban on zero hearts | Bans players who lose their last heart (on by default) |
 | Heart items & shop | Configurable heart voucher items and a GUI shop |
 | Kill streaks | Rewards and broadcasts triggered by consecutive kills |
 | Leaderboard hologram | Floating hologram displaying the top-heart players |
@@ -40,9 +40,10 @@ kill streaks, smurf detection, and optional EzSeasons integration for seasonal r
 
 | Requirement | Version |
 | --- | --- |
-| Minecraft / Paper | 26.1 or later |
-| Java | 25 or later |
-| Plugin version | 1.1.0 |
+| Server software | Paper, Purpur or Folia |
+| Minecraft | 1.21–1.21.11 or 26.1–26.4.1 |
+| Java | 21 for 1.21.x, 25 for 26.x |
+| Plugin version | 1.3.0 |
 
 ---
 

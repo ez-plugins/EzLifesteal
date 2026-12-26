@@ -10,6 +10,28 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 
 ## [Unreleased]
 
+---
+
+## [1.3.0] - 2026-12-26
+
+### Added
+
+- `/lifesteal preset` lists, previews and applies the `lifesteal`, `casual` and `hardcore` presets from the new
+  `presets.yml`. Applying keeps a `lifesteal-core.yml.bak` backup and needs `lifesteal.preset`.
+
+> **Upgrading:** existing `lifesteal-core.yml` files are not changed. To turn elimination on, set
+> `ban-when-zero-hearts: true`.
+
+### Changed
+
+- New installations eliminate players by default: `ban-when-zero-hearts` now ships as `true`. Existing
+  `lifesteal-core.yml` files keep their value. Use `/lifesteal preset casual` for a server without elimination.
+
+### Fixed
+
+- Combat logging on the last heart now triggers elimination when `min-hearts` is above zero.
+- Declare permissions in `paper-plugin.yml`, so regular players on Paper get the player commands by default.
+
 ## [1.2.3] - 2026-12-21
 
 ### Fixed

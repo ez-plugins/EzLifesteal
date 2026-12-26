@@ -2,9 +2,18 @@
 # EzLifesteal - Core gameplay settings
 # ==============================================================
 
+# ---- Presets ---------------------------------------------------
+# The shipped values are the "lifesteal" preset: a player who loses
+# their last heart is banned until revived (see revive-beacon.yml).
+# Switch with /lifesteal preset casual (no elimination) or
+# /lifesteal preset hardcore. See presets.yml.
+# ----------------------------------------------------------------
+
 global-enabled: true
 
 default-hearts: 10.0
+# Lowest total a player can withdraw or be clamped to. Losing your last
+# heart still counts as zero for ban-when-zero-hearts.
 min-hearts: 1.0
 max-hearts: 40.0
 
@@ -32,7 +41,7 @@ team-bank:
   #     "RedTeam": 300.0
   per-team-overrides: {}
 
-ban-when-zero-hearts: false
+ban-when-zero-hearts: true
 zero-heart-ban-message: "You have run out of hearts."
 zero-heart-kick-message: "You have run out of hearts."
 

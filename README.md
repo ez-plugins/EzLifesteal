@@ -7,6 +7,8 @@
 [![Java](https://img.shields.io/badge/Java-21%20%7C%2025-orange?logo=openjdk)](https://adoptium.net/)
 [![License](https://img.shields.io/github/license/ez-plugins/EzLifesteal)](LICENSE)
 
+**Current release (1.3.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Minecraft 1.20.x and older are not supported by this release.
+
 EzLifesteal is a production-ready Paper plugin for running Lifesteal game modes on Minecraft servers. It gives server owners full control over heart gain/loss, progression, anti-abuse systems, seasonal resets, and monetization-friendly options while staying lightweight and configurable.
 
 ## Quick links
@@ -25,6 +27,12 @@ EzLifesteal is a production-ready Paper plugin for running Lifesteal game modes 
   - [config/killstreaks.md](docs/config/killstreaks.md)
   - [config/admin.md](docs/config/admin.md)
   - [config/smurf.md](docs/config/smurf.md)
+
+## Presets
+
+Switch rules in game: `/lifesteal preset casual` previews the change and `/lifesteal preset casual confirm` applies
+it. The presets are `lifesteal` (default, with elimination), `casual` (no elimination) and `hardcore`. See the
+[preset guide](docs/presets.md).
 
 ## Why server owners choose EzLifesteal
 
@@ -60,8 +68,8 @@ If these plugins are not installed, EzLifesteal keeps running and only disables 
 
 ## Requirements
 
-- **Java:** 21 or 25
-- **Server software:** Paper 1.21+
+- **Server software:** Paper, Purpur or Folia
+- **Minecraft:** 1.21–1.21.11 with Java 21, or 26.1–26.4.1 with Java 25
 
 ## Java compatibility structure
 
@@ -116,6 +124,7 @@ On first startup, EzLifesteal creates and manages these runtime-backed configura
 - `lifesteal-mobs.yml`
 - `lifesteal-killstreaks.yml`
 - `hearts.yml`
+- `presets.yml`
 - `shop.yml`
 - `features.yml`
 - `revive-beacon.yml`

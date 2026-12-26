@@ -17,17 +17,18 @@ description: "Install EzLifesteal and set up your first lifesteal server"
 
 ## Requirements
 
-| Requirement | Minimum version |
+| Requirement | Supported (1.3.0) |
 | --- | --- |
-| Server software | Paper 26.1 (or a compatible fork) |
-| Java | 25 |
+| Server software | Paper, Purpur or Folia |
+| Minecraft | 1.21–1.21.11 or 26.1–26.4.1 |
+| Java | 21 for 1.21.x, 25 for 26.x |
 
 ---
 
 ## Installation
 
 1. Stop your server.
-2. Download `EzLifesteal-1.1.0.jar` from [Modrinth](https://modrinth.com/plugin/ezlifesteal).
+2. Download the latest EzLifesteal JAR from [Modrinth](https://modrinth.com/plugin/ezlifesteal).
 3. Copy the jar into your `plugins/` folder.
 4. *(Optional)* Install [EzSeasons](https://modrinth.com/plugin/ezseasons) if you want
    hearts to reset automatically at the start of each season.
@@ -54,7 +55,7 @@ Open `plugins/EzLifesteal/lifesteal-core.yml` to enable lifesteal and set heart 
 global-enabled: true
 default-hearts: 10
 max-hearts: 20
-min-hearts: 0
+min-hearts: 1
 hearts-per-kill: 1.0
 hearts-lost-on-death: 1.0
 ban-when-zero-hearts: true

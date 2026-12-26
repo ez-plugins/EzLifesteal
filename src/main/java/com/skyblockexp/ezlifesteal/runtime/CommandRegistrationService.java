@@ -17,6 +17,7 @@ import com.skyblockexp.ezlifesteal.command.subcommand.GiveheartSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.HeartsSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.HelpSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.HologramSubcommand;
+import com.skyblockexp.ezlifesteal.command.subcommand.PresetSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.ReloadSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.RemoveSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.ResetAllSubcommand;
@@ -137,6 +138,7 @@ public final class CommandRegistrationService {
         registry.register("withdraw", new WithdrawSubcommand(),
                 requirement(true, "lifesteal.withdraw", "lifesteal.admin"));
         registry.register("reload", new ReloadSubcommand(), requirement(false, "lifesteal.reload", "lifesteal.admin"));
+        registry.register("preset", new PresetSubcommand(), requirement(false, "lifesteal.preset", "lifesteal.admin"));
         registry.register("hologram", new HologramSubcommand(),
                 requirement(false, "lifesteal.hologram", "lifesteal.admin"));
         registry.register("beacon", new BeaconSubcommand(),

@@ -135,6 +135,8 @@ public class CombatTagService {
         profile.removeHearts(heartsLostOnDeath, manager.getMinHearts());
         final double remainingHearts = profile.getHearts();
         final double heartsLost = Math.max(0.0, previousHearts - remainingHearts);
+        // Checked before the min-hearts floor, matching DeathOutcomePolicy.
+        final boolean reachedZeroHearts = previousHearts - heartsLostOnDeath <= 0.0;
 
         if (heartsLost > 0.0) {
             plugin.getLogger()
@@ -155,7 +157,7 @@ public class CombatTagService {
             }
         });
 
-        final boolean shouldBan = plugin.isBanWhenZeroHearts(player.getWorld().getName()) && remainingHearts <= 0.0;
+        final boolean shouldBan = plugin.isBanWhenZeroHearts(player.getWorld().getName()) && reachedZeroHearts;
         if (shouldBan) {
             String formattedBanMessage = formatTemplate(banMessage, player, null, remainingHearts);
             String formattedKickMessage = formatTemplate(kickMessage, player, null, remainingHearts);
@@ -171,7 +173,7 @@ public class CombatTagService {
             }
             banEnforcementService.applyBanWithStorage(player, formattedBanMessage, formattedKickMessage);
         }
-        else if (remainingHearts <= 0.0) {
+        else if (reachedZeroHearts) {
             plugin.executeZeroHeartCommands(player, null, remainingHearts);
         }
 
