@@ -88,7 +88,7 @@ Since 1.4.0 a recipe for the `revive` voucher ships in `hearts.yml`, turned off.
 `/lifesteal reload`. The default is deliberately expensive:
 
 | Row | Ingredients |
-|-----|-------------|
+| --- | --- |
 | Top | Netherite Ingot, Totem of Undying, Netherite Ingot |
 | Middle | Diamond Block, Beacon, Diamond Block |
 | Bottom | Netherite Ingot, Totem of Undying, Netherite Ingot |
