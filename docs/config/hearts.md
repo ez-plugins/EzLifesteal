@@ -82,6 +82,26 @@ Heart IDs (`basic`, `silver`, `gold`, `revive`) are referenced by `lifesteal-dro
 
 ---
 
+## Crafting the Revive Voucher
+
+Since 1.4.0 a recipe for the `revive` voucher ships in `hearts.yml`, turned off. Set `recipes.revive.enabled` to `true` and run
+`/lifesteal reload`. The default is deliberately expensive:
+
+| Row | Ingredients |
+|-----|-------------|
+| Top | Netherite Ingot, Totem of Undying, Netherite Ingot |
+| Middle | Diamond Block, Beacon, Diamond Block |
+| Bottom | Netherite Ingot, Totem of Undying, Netherite Ingot |
+
+Change `pattern` and `ingredients` to set your own cost. Every recipe accepts `enabled` (default `true`).
+
+> **Upgrading:** an existing `hearts.yml` is not changed. Copy the `recipes.revive` block from the plugin jar.
+
+While revive beacons are enabled, right-clicking the voucher (`revive-beacon.voucher-heart-id`) does not redeem it
+for hearts; it is only spent on a beacon revive. The message is `revive-voucher-reserved` in the language files.
+
+---
+
 ## Recipes
 
 Optional crafting recipes can be defined under a `recipes:` section, keyed by the same heart ID. Each recipe requires a `type` of either `shaped` or `shapeless`.

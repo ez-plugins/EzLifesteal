@@ -74,6 +74,7 @@ giveheart-success: "&7Gave &f%player% &c%amount%x &f%heart% &7heart(s)."
 giveheart-received: "&7You received &c%amount%x &f%heart% &7heart(s) from an admin."
  
 already-at-max: "&cYou already have reached the max heart capacity."
+revive-voucher-reserved: "&cUse the Revive Voucher on a beacon to revive a player."
 banlist-header: "&7Lifesteal bans: &c%count% &7(Page %page%/%pages%)"
 banlist-empty: "&7No lifesteal bans found."
 banlist-entry: "&c%target% &7| %reason% | created=%created% | expires=%expires%"

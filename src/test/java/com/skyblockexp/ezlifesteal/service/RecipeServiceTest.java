@@ -100,6 +100,36 @@ class RecipeServiceTest {
     }
 
     @Test
+    void registerHeartRecipesSkipsDisabledRecipe() {
+        YamlConfiguration heartsConfig = new YamlConfiguration();
+        heartsConfig.set("recipes.revive.enabled", false);
+        heartsConfig.set("recipes.revive.type", "shapeless");
+        heartsConfig.set("recipes.revive.ingredients", java.util.List.of("DIAMOND"));
+        registry.getConfigState().setHeartsConfig(heartsConfig);
+
+        recipeService.registerHeartRecipes();
+
+        verify(services, never()).addRegisteredHeartRecipe(any(NamespacedKey.class));
+    }
+
+    @Test
+    void bundledReviveRecipeIsDisabledByDefaultAndValidWhenEnabled() throws Exception {
+        final YamlConfiguration heartsConfig = new YamlConfiguration();
+        try (java.io.InputStream stream = getClass().getResourceAsStream("/hearts.yml")) {
+            heartsConfig.loadFromString(
+                    new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+        }
+        registry.getConfigState().setHeartsConfig(heartsConfig);
+
+        recipeService.registerHeartRecipes();
+        verify(services, never()).addRegisteredHeartRecipe(any(NamespacedKey.class));
+
+        heartsConfig.set("recipes.revive.enabled", true);
+        recipeService.registerHeartRecipes();
+        verify(services).addRegisteredHeartRecipe(new NamespacedKey("ezlifestealtest", "heart_revive"));
+    }
+
+    @Test
     void registerHeartRecipesUsesSchedulerAdapterRunForFoliaCompatibility() {
         YamlConfiguration heartsConfig = new YamlConfiguration();
         heartsConfig.set("recipes.basic.type", "shapeless");

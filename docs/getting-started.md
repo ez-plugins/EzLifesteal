@@ -17,7 +17,7 @@ description: "Install EzLifesteal and set up your first lifesteal server"
 
 ## Requirements
 
-| Requirement | Supported (1.3.0) |
+| Requirement | Supported (1.4.0) |
 | --- | --- |
 | Server software | Paper, Purpur or Folia |
 | Minecraft | 1.21–1.21.11 or 26.1–26.4.1 |

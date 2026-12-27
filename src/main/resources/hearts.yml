@@ -25,25 +25,40 @@ hearts:
     material: EMERALD
     texture: ""
 
-# Optional craftable recipes. Define recipes under the `recipes` section using the heart id as the key.
-# Supported types: "shaped" and "shapeless".
-# Shaped recipe example:
-# recipes:
-#   gold:
-#     type: shaped
-#     amount: 1
-#     pattern:
-#       - "ABA"
-#       - "BCB"
-#       - "ABA"
-#     ingredients:
-#       A: GOLD_INGOT
-#       B: NETHER_STAR
-#       C: DIAMOND
-# Shapeless recipe example:
-#   basic:
-#     type: shapeless
-#     amount: 1
-#     ingredients:
-#       - IRON_INGOT
-#       - NETHER_STAR
+# Craftable recipes, keyed by heart id. Supported types: "shaped" and "shapeless".
+# Set `enabled: false` to keep a recipe in this file without registering it (default: true).
+# Run /lifesteal reload after editing.
+recipes:
+  # Revive Voucher recipe. Opt-in: set `enabled: true` to let players craft it.
+  # N = netherite ingot, T = totem of undying, D = diamond block, B = beacon
+  revive:
+    enabled: false
+    type: shaped
+    amount: 1
+    pattern:
+      - "NTN"
+      - "DBD"
+      - "NTN"
+    ingredients:
+      N: NETHERITE_INGOT
+      T: TOTEM_OF_UNDYING
+      D: DIAMOND_BLOCK
+      B: BEACON
+  # More examples (add them under this same `recipes` key):
+  # gold:
+  #   type: shaped
+  #   amount: 1
+  #   pattern:
+  #     - "ABA"
+  #     - "BCB"
+  #     - "ABA"
+  #   ingredients:
+  #     A: GOLD_INGOT
+  #     B: NETHER_STAR
+  #     C: DIAMOND
+  # basic:
+  #   type: shapeless
+  #   amount: 1
+  #   ingredients:
+  #     - IRON_INGOT
+  #     - NETHER_STAR

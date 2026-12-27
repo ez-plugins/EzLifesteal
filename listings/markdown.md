@@ -1,4 +1,4 @@
-**Current release (1.3.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Older Minecraft versions listed on this project belong to old releases.
+**Current release (1.4.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Older Minecraft versions listed on this project belong to old releases.
 
 Build a configurable Lifesteal SMP with heart progression, tradeable vouchers, staff tools and timed revive events. Designed for Paper servers with optional integrations.
 
@@ -41,6 +41,10 @@ Define custom heart tiers in hearts.yml and configure shop icons, quantities, pr
 ![Beacon warm-up and interaction menu](https://raw.githubusercontent.com/ez-plugins/EzLifesteal/30af5eaf969c4e7b684bb1b24ffb05ab7bce27f2/listings/images/beacon-controls.jpg)
 
 Whitelist existing beacons or spawn them at specified or random locations. Configure warm-up, expiry, announcements and visual effects in revive-beacon.yml. Players can select a banned target with /revive <player> and use a revive voucher at a beacon. WorldGuard can protect spawned regions and EzCountdown can display the timer.
+
+Let players craft the Revive Voucher with an optional, deliberately expensive recipe. It is off by default: set recipes.revive.enabled in hearts.yml. While revive beacons are enabled, a right-click no longer spends the voucher on a heart.
+
+![Revive Voucher crafting recipe](https://cdn.modrinth.com/data/wPNdCkBA/images/620943c174751e31c2833e88062ab1627c4c79a7.jpeg)
 
 ## Staff investigations
 

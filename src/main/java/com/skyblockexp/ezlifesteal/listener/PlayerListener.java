@@ -285,6 +285,9 @@ public class PlayerListener implements Listener {
             }
 
             event.setCancelled(true);
+            if (beaconReviveService.refuseVoucherRedemption(player, heartId)) {
+                return;
+            }
             final var registry = plugin.getHeartRegistry();
             if (registry == null) {
                 return;

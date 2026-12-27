@@ -12,6 +12,22 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 
 ---
 
+## [1.4.0] - 2026-12-27
+
+### Added
+
+- Opt-in crafting recipe for the Revive Voucher in `hearts.yml` (`recipes.revive.enabled`, off by default).
+- Each entry under `recipes` accepts `enabled` (default `true`).
+
+### Changed
+
+- While revive beacons are enabled, the revive voucher can no longer be right-clicked for hearts.
+
+> **Upgrading:** existing `hearts.yml` files are not changed. Copy the `recipes.revive` block from the plugin jar.
+> Existing language files show the new `revive-voucher-reserved` message in English until you add the key.
+
+---
+
 ## [1.3.0] - 2026-12-26
 
 ### Added

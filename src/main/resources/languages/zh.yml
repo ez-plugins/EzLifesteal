@@ -72,6 +72,7 @@ heart-redeemed: "&7你消耗了 &f%heart%&7，价值 &c%amount% &7颗心。新�
 giveheart-success: "&7已给予 &f%player% &c%amount%x &f%heart% &7个心道具。"
 giveheart-received: "&7你收到了来自管理员的 &c%amount%x &f%heart% &7个心道具。"
 already-at-max: "&c你已经达到最大心容量。"
+revive-voucher-reserved: "&c请在信标上使用复活券来复活玩家。"
 banlist-header: "&7Lifesteal 封禁：&c%count% &7(第 %page%/%pages% 页)"
 banlist-empty: "&7未找到 Lifesteal 封禁记录。"
 banlist-entry: "&c%target% &7| %reason% | 创建=%created% | 到期=%expires%"
