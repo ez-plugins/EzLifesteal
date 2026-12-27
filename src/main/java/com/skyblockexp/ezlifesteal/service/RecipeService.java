@@ -46,7 +46,7 @@ public class RecipeService {
 
         for (String heartId : recipesSection.getKeys(false)) {
             final ConfigurationSection recipeSection = recipesSection.getConfigurationSection(heartId);
-            if (recipeSection == null) {
+            if (recipeSection == null || !recipeSection.getBoolean("enabled", true)) {
                 continue;
             }
 

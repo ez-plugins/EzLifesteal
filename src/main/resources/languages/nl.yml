@@ -72,6 +72,7 @@ heart-redeemed: "&7Je gebruikte &f%heart% &7ter waarde van &c%amount% &7harten. 
 giveheart-success: "&7Gaf &f%player% &c%amount%x &f%heart% &7hart(en)."
 giveheart-received: "&7Je ontving &c%amount%x &f%heart% &7hart(en) van een admin."
 already-at-max: "&cJe hebt de maximale hartcapaciteit al bereikt."
+revive-voucher-reserved: "&cGebruik de Revive Voucher op een beacon om een speler te laten herleven."
 banlist-header: "&7Lifesteal-bans: &c%count% &7(Pagina %page%/%pages%)"
 banlist-empty: "&7Geen lifesteal-bans gevonden."
 banlist-entry: "&c%target% &7| %reason% | aangemaakt=%created% | verloopt=%expires%"

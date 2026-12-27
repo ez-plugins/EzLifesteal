@@ -581,6 +581,21 @@ public class BeaconReviveService {
         maybeBroadcastReviveCompletion(player, result);
     }
 
+    /**
+     * Keeps the revive voucher for beacon revives: while revive beacons are enabled it must not be
+     * redeemed for hearts, so a misclick cannot destroy it.
+     *
+     * @return true when the heart id is the reserved voucher and the player has been told why
+     */
+    public boolean refuseVoucherRedemption(Player player, String heartId) {
+        if (!plugin.isReviveBeaconEnabled() || heartId == null
+                || !heartId.equalsIgnoreCase(plugin.getReviveBeaconVoucherHeartId())) {
+            return false;
+        }
+        sendFailure(player, "revive-voucher-reserved", "Use the Revive Voucher on a beacon to revive a player.");
+        return true;
+    }
+
     private void sendFailure(Player player, String messageKey, String fallbackMessage) {
         final MessageService messageService = plugin.getMessageService();
         if (isMessageConfigured(messageService, messageKey)) {

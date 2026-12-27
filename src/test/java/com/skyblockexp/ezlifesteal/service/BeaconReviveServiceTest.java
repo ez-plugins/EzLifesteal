@@ -32,6 +32,7 @@ import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -47,6 +48,19 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class BeaconReviveServiceTest {
+
+    @ParameterizedTest
+    @CsvSource({"true,revive,true", "true,basic,false", "false,revive,false"})
+    void refuseVoucherRedemptionOnlyReservesTheVoucherWhileBeaconsAreEnabled(boolean enabled, String heartId,
+            boolean refused) {
+        PluginAccessor plugin = mock(PluginAccessor.class);
+        when(plugin.isReviveBeaconEnabled()).thenReturn(enabled);
+        when(plugin.getReviveBeaconVoucherHeartId()).thenReturn("revive");
+        Player player = mock(Player.class);
+
+        assertEquals(refused, new BeaconReviveService(plugin).refuseVoucherRedemption(player, heartId));
+        verify(player, Mockito.times(refused ? 1 : 0)).sendMessage(Mockito.anyString());
+    }
 
     @Test
     void resolveStrategyFallsBackToCommandSelectionForInvalidValue() {

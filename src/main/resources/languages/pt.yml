@@ -72,6 +72,7 @@ heart-redeemed: "&7Você consumiu &f%heart% &7no valor de &c%amount% &7coraçõe
 giveheart-success: "&7Entregue &c%amount%x &f%heart% &7para &f%player%&7."
 giveheart-received: "&7Você recebeu &c%amount%x &f%heart% &7de um administrador."
 already-at-max: "&cVocê já atingiu a capacidade máxima de corações."
+revive-voucher-reserved: "&cUse o voucher de reviver em um sinalizador para reviver um jogador."
 banlist-header: "&7Banimentos Lifesteal: &c%count% &7(Página %page%/%pages%)"
 banlist-empty: "&7Nenhum banimento lifesteal encontrado."
 banlist-entry: "&c%target% &7| %reason% | criado=%created% | expira=%expires%"

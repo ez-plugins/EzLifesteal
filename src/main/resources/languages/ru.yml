@@ -72,6 +72,7 @@ heart-redeemed: "&7Вы использовали &f%heart% &7стоимость�
 giveheart-success: "&7Игроку &f%player% &7выдано &c%amount%x &f%heart%&7."
 giveheart-received: "&7Вы получили &c%amount%x &f%heart% &7от администратора."
 already-at-max: "&cВы уже достигли максимальной вместимости сердец."
+revive-voucher-reserved: "&cИспользуйте ваучер возрождения на маяке, чтобы возродить игрока."
 banlist-header: "&7Баны Lifesteal: &c%count% &7(Страница %page%/%pages%)"
 banlist-empty: "&7Lifesteal-баны не найдены."
 banlist-entry: "&c%target% &7| %reason% | создан=%created% | истекает=%expires%"

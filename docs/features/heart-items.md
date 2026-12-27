@@ -118,6 +118,9 @@ recipes:
 
 `amount` controls how many heart vouchers the recipe produces.
 
+An expensive Revive Voucher recipe ships disabled; see
+[Crafting the Revive Voucher](../config/hearts#crafting-the-revive-voucher).
+
 ---
 
 ## Config references
