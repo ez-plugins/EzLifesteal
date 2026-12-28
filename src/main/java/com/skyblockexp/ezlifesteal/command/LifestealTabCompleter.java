@@ -55,6 +55,7 @@ public class LifestealTabCompleter implements TabCompleter {
                 case "reset":
                 case "revive":
                 case "transfer":
+                case "bounty":
                 case "giveheart": {
                     final List<String> players =
                             Bukkit.getOnlinePlayers().stream().map(p -> p.getName()).collect(Collectors.toList());
@@ -65,6 +66,13 @@ public class LifestealTabCompleter implements TabCompleter {
                 }
                 case "beacon": {
                     return filter(List.of("add", "remove", "list", "clear", "spawn", "despawn", "spawns"), prefix);
+                }
+                case "bloodmoon":
+                case "bm": {
+                    return filter(List.of("start", "stop", "top"), prefix);
+                }
+                case "protection": {
+                    return filter(List.of("off"), prefix);
                 }
                 case "preset": {
                     return filter(List.of("lifesteal", "casual", "hardcore"), prefix);

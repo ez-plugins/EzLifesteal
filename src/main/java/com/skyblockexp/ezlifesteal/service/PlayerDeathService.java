@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.service;
 
+import com.skyblockexp.ezlifesteal.compat.AdapterSupport;
 import com.skyblockexp.ezlifesteal.detector.AdminDetector;
 import com.skyblockexp.ezlifesteal.killstreak.KillStreakManager;
 import com.skyblockexp.ezlifesteal.model.LifestealProfile;
@@ -59,6 +60,16 @@ public class PlayerDeathService {
             return;
         }
 
+        final NewcomerProtectionService protection = plugin.getNewcomerProtectionService();
+        if (protection != null && protection.isProtected(victim)
+                && protection.getSettings().preventHeartLoss()) {
+            plugin.getMessageService().sendMessage(victim, "protection-saved");
+            if (plugin.getKillStreakManager() != null) {
+                plugin.getKillStreakManager().handleDeath(victim);
+            }
+            return;
+        }
+
         final UUID victimId = victim.getUniqueId();
         final LifestealManager manager = plugin.getLifestealManager();
         final LifestealProfile victimProfile = manager.getOrCreateProfile(victimId);
@@ -74,7 +85,8 @@ public class PlayerDeathService {
                 plugin.isDontRemoveHeartsFromMobs(),
                 plugin.getMobRemoveHeartsGreaterThan(),
                 victimProfile.getHearts(),
-                plugin.getHeartsLostOnDeath(victimWorld),
+                plugin.getHeartsLostOnDeath(victimWorld)
+                        * bloodMoonLoss(victim, killer),
                 manager.getMinHearts(),
                 plugin.isBanWhenZeroHearts(victimWorld)
         ));
@@ -112,6 +124,10 @@ public class PlayerDeathService {
 
         if (killer != null && !killer.getUniqueId().equals(victimId)) {
             rewardKiller(victim, killer, manager, adminDetector, killStreakManager);
+            if (outcome.applyHeartLoss()) {
+                payBounty(victim, killer, manager);
+                recordBloodMoonKill(victim, killer, -outcome.heartDelta());
+            }
         }
 
         plugin.requestTopHologramUpdate();
@@ -135,11 +151,12 @@ public class PlayerDeathService {
                 killerIsAdmin,
                 plugin.isAdminBypassHeartGain(),
                 plugin.isDropHeartOnDeath(),
-                plugin.getHeartsPerKill(killer.getWorld().getName())
+                plugin.getHeartsPerKill(killer.getWorld().getName()) * bloodMoonGain(victim)
         ));
 
         if (killerOutcome.applyHeartGain()) {
-            killerRewardService.applyKillerReward(victim, killer, killerProfile, manager, killerOutcome);
+            killerRewardService.applyKillerReward(victim, killer, killerProfile, manager, killerOutcome,
+                    bloodMoonGain(victim));
         }
         else {
             SchedulerAdapter.run(plugin.getPlugin(), () -> {
@@ -155,6 +172,49 @@ public class PlayerDeathService {
         if (killStreakManager != null) {
             killStreakManager.handleKill(killer);
         }
+    }
+
+    private double bloodMoonLoss(Player victim, Player killer) {
+        final BloodMoonService bloodMoon = plugin.getBloodMoonService();
+        if (bloodMoon == null || killer == null || killer.getUniqueId().equals(victim.getUniqueId())) {
+            return 1.0D;
+        }
+        return bloodMoon.lossMultiplier(victim.getWorld().getName());
+    }
+
+    private double bloodMoonGain(Player victim) {
+        final BloodMoonService bloodMoon = plugin.getBloodMoonService();
+        return bloodMoon == null ? 1.0D : bloodMoon.gainMultiplier(victim.getWorld().getName());
+    }
+
+    private void recordBloodMoonKill(Player victim, Player killer, double heartsTaken) {
+        final BloodMoonEventService events = plugin.getBloodMoonEventService();
+        if (events != null) {
+            events.recordKill(killer, victim, heartsTaken);
+        }
+    }
+
+    private void payBounty(Player victim, Player killer, LifestealManager manager) {
+        final BountyService bounties = plugin.getBountyService();
+        if (bounties == null || !plugin.isLifestealEnabledInWorld(killer.getWorld().getName())) {
+            return;
+        }
+        final LifestealProfile killerProfile = manager.getOrCreateProfile(killer.getUniqueId());
+        final double paid = bounties.claim(killerProfile, victim.getUniqueId(), manager.getMaxHearts());
+        if (paid <= 0.0D) {
+            return;
+        }
+        manager.saveProfileAsync(killerProfile).whenComplete((unused, throwable) -> {
+            if (throwable != null) {
+                plugin.getLogger().severe("Failed to save the bounty reward for "
+                        + killer.getName() + ": " + throwable.getMessage());
+            }
+        });
+        AdapterSupport.runForPlayer(plugin.getPlugin(), killer, () -> {
+            manager.applyHearts(killer, killerProfile);
+            plugin.sendHeartStatus(killer, killerProfile.getHearts());
+        });
+        new BountyEffects(plugin).claimed(bounties.getSettings(), killer, victim, paid);
     }
 
     private void scheduleVictimUiSync(Player victim, LifestealProfile victimProfile, LifestealManager manager) {

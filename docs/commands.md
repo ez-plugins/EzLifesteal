@@ -30,6 +30,10 @@ This page lists all player, moderator, and admin commands exposed by EzLifesteal
 | --- | --- | --- |
 | `/lifesteal top [page]` | Shows the heart leaderboard with pagination. | `lifesteal.top` |
 | `/lifesteal transfer <player> <amount>` | Transfers hearts to another player (respecting minimum constraints). | `lifesteal.transfer` |
+| `/lifesteal bounty [list\|<player> [hearts]]` | Views bounties, or puts your hearts on a player. | `lifesteal.bounty` |
+| `/lifesteal protection [off]` | Shows or ends your newcomer protection. | `lifesteal.command.base` |
+| `/lifesteal bloodmoon [top]` | Shows the Blood Moon status or leaderboard. | `lifesteal.command.base` |
+| `/lifesteal bloodmoon start [minutes]` / `stop` | Starts or ends a Blood Moon. | `lifesteal.bloodmoon.manage` |
 | `/lifesteal withdraw` | Withdraws one configured basic heart voucher from your heart count. | `lifesteal.withdraw` |
 | `/lifesteal teambank balance` | Shows your current team heart bank balance. | `lifesteal.teambank.balance` |
 | `/lifesteal teambank deposit <amount>` | Deposits hearts from your profile into your team's shared bank. | `lifesteal.teambank.deposit` |

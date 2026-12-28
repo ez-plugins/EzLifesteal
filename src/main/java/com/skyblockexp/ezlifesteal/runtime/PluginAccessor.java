@@ -6,6 +6,10 @@ import com.skyblockexp.ezlifesteal.config.LifestealConfigAdapter;
 import com.skyblockexp.ezlifesteal.config.MessageService;
 import com.skyblockexp.ezlifesteal.config.ReviveAnimationSettings;
 import com.skyblockexp.ezlifesteal.service.BeaconSpawnService;
+import com.skyblockexp.ezlifesteal.service.BloodMoonEventService;
+import com.skyblockexp.ezlifesteal.service.BloodMoonService;
+import com.skyblockexp.ezlifesteal.service.BountyService;
+import com.skyblockexp.ezlifesteal.service.NewcomerProtectionService;
 import com.skyblockexp.ezlifesteal.detector.AdminDetector;
 import com.skyblockexp.ezlifesteal.detector.SmurfDetector;
 import com.skyblockexp.ezlifesteal.heart.HeartRegistry;
@@ -220,6 +224,22 @@ public interface PluginAccessor {
     }
 
     default BeaconSpawnService getBeaconSpawnService() {
+        return null;
+    }
+
+    default NewcomerProtectionService getNewcomerProtectionService() {
+        return null;
+    }
+
+    default BountyService getBountyService() {
+        return null;
+    }
+
+    default BloodMoonService getBloodMoonService() {
+        return null;
+    }
+
+    default BloodMoonEventService getBloodMoonEventService() {
         return null;
     }
 }

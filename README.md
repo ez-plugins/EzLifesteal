@@ -7,7 +7,7 @@
 [![Java](https://img.shields.io/badge/Java-21%20%7C%2025-orange?logo=openjdk)](https://adoptium.net/)
 [![License](https://img.shields.io/github/license/ez-plugins/EzLifesteal)](LICENSE)
 
-**Current release (1.4.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Minecraft 1.20.x and older are not supported by this release.
+**Current release (1.5.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Minecraft 1.20.x and older are not supported by this release.
 
 EzLifesteal is a production-ready Paper plugin for running Lifesteal game modes on Minecraft servers. It gives server owners full control over heart gain/loss, progression, anti-abuse systems, seasonal resets, and monetization-friendly options while staying lightweight and configurable.
 
@@ -51,6 +51,7 @@ it. The presets are `lifesteal` (default, with elimination), `casual` (no elimin
 - Killstreak reward pipeline.
 - Player/mob listener hooks for custom reward flows.
 - Top hologram and overlay support.
+- Newcomer protection, heart bounties and Blood Moon events ([guide](docs/features/growth-features.md)).
 - Revive beacon system for banned player revives.
 - Beacon spawn subsystem: auto-places BEACON blocks in the world on a schedule or on demand.
 
@@ -128,6 +129,9 @@ On first startup, EzLifesteal creates and manages these runtime-backed configura
 - `shop.yml`
 - `features.yml`
 - `revive-beacon.yml`
+- `newcomer-protection.yml`
+- `bounty.yml`
+- `blood-moon.yml`
 - `languages/*.yml`
 
 Message and language keys are defined in `languages/<locale>.yml` files (for example, `languages/en.yml`).

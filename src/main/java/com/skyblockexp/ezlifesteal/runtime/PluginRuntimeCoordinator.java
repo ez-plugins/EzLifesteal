@@ -55,6 +55,7 @@ public final class PluginRuntimeCoordinator {
         storageRuntimeService.start();
         runtime.reloadManagerState();
         registerCoreListeners();
+        runtime.startGrowthFeatures(pluginAccessor);
         integrationRuntimeService.start();
         runtime.startBeaconSpawnFeature(pluginAccessor);
         recipeRuntimeService.start();
@@ -66,6 +67,7 @@ public final class PluginRuntimeCoordinator {
 
     public void shutdownPlugin() {
         recipeRuntimeService.stop();
+        runtime.stopGrowthFeatures();
         integrationRuntimeService.stop();
         runtime.stopBeaconSpawnFeature();
         runtime.shutdownManagers();
@@ -77,6 +79,7 @@ public final class PluginRuntimeCoordinator {
         configRuntimeService.reload();
         storageRuntimeService.reload();
         runtime.reloadManagerState();
+        runtime.reloadGrowthFeatures();
         integrationRuntimeService.reload();
         runtime.reloadBeaconSpawnFeature(pluginAccessor);
         recipeRuntimeService.reload();

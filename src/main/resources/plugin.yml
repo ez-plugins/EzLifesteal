@@ -17,7 +17,7 @@ softdepend:
 commands:
   lifesteal:
     description: Main command for EzLifesteal
-    usage: /lifesteal <help|about|hearts|set|add|remove|reset|revive|resetall|transfer|teambank|withdraw|top|shop|smurf|reload|preset|test|hologram|beacon>
+    usage: /lifesteal <help|about|hearts|set|add|remove|reset|revive|resetall|transfer|bounty|bloodmoon|protection|teambank|withdraw|top|shop|smurf|reload|preset|test|hologram|beacon>
     permission: lifesteal.command.base
   hearts:
     description: Open the heart voucher shop
@@ -45,6 +45,12 @@ permissions:
   lifesteal.withdraw:
     description: Withdraw hearts as a voucher item
     default: true
+  lifesteal.bounty:
+    description: View and place heart bounties with /lifesteal bounty
+    default: true
+  lifesteal.bloodmoon.manage:
+    description: Start and stop Blood Moon events
+    default: false
   lifesteal.teambank.balance:
     description: View your team heart bank balance
     default: true
@@ -122,6 +128,7 @@ permissions:
       lifesteal.teambank.deposit: true
       lifesteal.teambank.withdraw: true
       lifesteal.withdraw: true
+      lifesteal.bounty: true
   lifesteal.mod:
     description: Moderate EzLifesteal gameplay
     default: op
@@ -140,6 +147,7 @@ permissions:
       lifesteal.admin.banlist: true
       lifesteal.reload: true
       lifesteal.preset: true
+      lifesteal.bloodmoon.manage: true
       lifesteal.teambank.admin: true
       lifesteal.test: true
   lifesteal.*:

@@ -1,0 +1,132 @@
+# ==============================================================
+# EzLifesteal - Blood Moon events
+# Admins: /lifesteal bloodmoon start [minutes] | stop
+# Players: /lifesteal bloodmoon | /lifesteal bloodmoon top
+# Apply changes with /lifesteal reload. Texts are in languages/.
+# ==============================================================
+
+schedule:
+  # Start events automatically.
+  enabled: false
+  duration-minutes: 15
+  # Quiet time between events. Ignored when "times" is filled in.
+  interval-minutes: 180
+  # Or start at fixed times, for example ["20:00"].
+  times: []
+  # Days for the fixed times, for example [FRIDAY, SATURDAY]. Empty = every day.
+  days: []
+  # For example Europe/Amsterdam. Empty = server time zone.
+  timezone: ""
+  # Warn players this many minutes before an automatic start.
+  warning-minutes: [5, 1]
+  # Skip an automatic start when fewer players are online.
+  min-players: 2
+
+hearts:
+  gain-multiplier: 2.0
+  loss-multiplier: 2.0
+  # Logging out in combat also costs the multiplied amount.
+  affect-combat-logout: true
+
+# Worlds the Blood Moon affects. Empty = all worlds.
+worlds: []
+
+presentation:
+  chat: true
+  titles:
+    enabled: true
+    fade-in-ticks: 10
+    stay-ticks: 60
+    fade-out-ticks: 20
+  boss-bar:
+    enabled: true
+    # PINK, BLUE, RED, GREEN, YELLOW, PURPLE or WHITE
+    color: RED
+    # SOLID, SEGMENTED_6, SEGMENTED_10, SEGMENTED_12 or SEGMENTED_20
+    style: SEGMENTED_10
+    # The bar flashes during the final seconds (0 = never).
+    flash-last-seconds: 30
+  lightning-on-start: true
+  kills:
+    # Announce first blood and every kill.
+    broadcast: true
+    lightning: true
+  # Minecraft sound keys. Set sound to "" to silence one.
+  sounds:
+    warning: { sound: block.bell.use, volume: 1.0, pitch: 0.5 }
+    start: { sound: entity.wither.spawn, volume: 0.7, pitch: 0.8 }
+    end: { sound: block.beacon.deactivate, volume: 1.0, pitch: 0.8 }
+    kill: { sound: entity.lightning_bolt.thunder, volume: 0.6, pitch: 1.0 }
+
+atmosphere:
+  # Hold the overworld at night; the previous time returns afterwards.
+  force-night:
+    enabled: true
+    time: 18000
+  # Thunderstorm for the duration.
+  storm: false
+  particles:
+    # Any particle without extra data, for example CRIMSON_SPORE, ASH or SOUL. "" = none.
+    type: CRIMSON_SPORE
+    count: 40
+    radius: 6.0
+  ambient-sound:
+    sound: entity.warden.heartbeat
+    volume: 0.8
+    pitch: 1.0
+    interval-seconds: 4
+  # Effects kept on players, for example:
+  #   - { type: night_vision, level: 1 }
+  #   - { type: speed, level: 1 }
+  potion-effects: []
+  # Damage from hostile mobs (1.0 = unchanged).
+  mob-damage-multiplier: 1.5
+
+# The hunters' leaderboard shown when the moon sets.
+rewards:
+  enabled: true
+  leaderboard-size: 3
+  # Kills needed to win a prize.
+  min-kills: 1
+  # Killing the same player twice counts once, so friends cannot trade kills.
+  count-unique-victims-only: true
+  # Prize per position. Commands run from console with %player% %rank% %kills% %hearts%.
+  places:
+    "1":
+      hearts: 2.0
+      commands: []
+    "2":
+      hearts: 1.0
+      commands: []
+
+# Show the timers through the EzCountdown plugin, when it is installed.
+ezcountdown:
+  enabled: false
+  # Hide the built-in boss bar while EzCountdown shows the running event.
+  replace-boss-bar: true
+  # Show the "rises in" timer this many minutes before an automatic start (0 = always).
+  next-lead-minutes: 30
+  # display-types: ACTION_BAR, BOSS_BAR, CHAT, TITLE or SCOREBOARD.
+  # format-message: {formatted} is the time left, %multiplier% the gain multiplier.
+  next-event:
+    show: true
+    display-types: [BOSS_BAR]
+    format-message: "&4Blood Moon &7rises in &f{formatted}"
+    boss-bar-color: PURPLE
+    boss-bar-style: SOLID
+    update-interval-seconds: 1
+    # Only players with this permission see the timer ("" = everyone).
+    visibility-permission: ""
+  active-event:
+    show: true
+    display-types: [BOSS_BAR]
+    format-message: "&4Blood Moon &7- hearts x%multiplier% - &f{formatted}"
+    boss-bar-color: RED
+    boss-bar-style: SEGMENTED_10
+    update-interval-seconds: 1
+    visibility-permission: ""
+
+# Console commands; %multiplier% is replaced.
+commands:
+  on-start: []
+  on-end: []

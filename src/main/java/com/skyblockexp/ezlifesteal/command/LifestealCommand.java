@@ -4,11 +4,14 @@ import com.skyblockexp.ezlifesteal.command.subcommand.AboutSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.AddSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.BanlistSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.BeaconSubcommand;
+import com.skyblockexp.ezlifesteal.command.subcommand.BloodMoonSubcommand;
+import com.skyblockexp.ezlifesteal.command.subcommand.BountySubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.GiveheartSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.HeartsSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.HelpSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.HologramSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.PresetSubcommand;
+import com.skyblockexp.ezlifesteal.command.subcommand.ProtectionSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.ReloadSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.RemoveSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.ResetAllSubcommand;
@@ -238,6 +241,10 @@ public class LifestealCommand implements org.bukkit.command.CommandExecutor {
         registry.register("smurf", new SmurfSubcommand(),
                 requirement(true, "lifesteal.smurf.manage", "lifesteal.admin"), "sm");
         registry.register("test", new TestSubcommand(), requirement(false, "lifesteal.test", "lifesteal.admin"));
+        registry.register("bounty", new BountySubcommand(),
+                requirement(false, "lifesteal.bounty", "lifesteal.admin"));
+        registry.register("bloodmoon", new BloodMoonSubcommand(), requirement(false, "lifesteal.command.base"), "bm");
+        registry.register("protection", new ProtectionSubcommand(), requirement(true, "lifesteal.command.base"));
         return registry;
     }
 
@@ -293,6 +300,10 @@ public class LifestealCommand implements org.bukkit.command.CommandExecutor {
                     new SubcommandRequirement(false, List.of("lifesteal.hologram", "lifesteal.admin"), null)),
             Map.entry("beacon",
                     new SubcommandRequirement(false, List.of("lifesteal.manage.modify", "lifesteal.admin"), null)),
+            Map.entry("bounty",
+                    new SubcommandRequirement(false, List.of("lifesteal.bounty", "lifesteal.admin"), null)),
+            Map.entry("bloodmoon", new SubcommandRequirement(false, List.of("lifesteal.command.base"), null)),
+            Map.entry("protection", new SubcommandRequirement(true, List.of("lifesteal.command.base"), null)),
             Map.entry("test", new SubcommandRequirement(false, List.of("lifesteal.test", "lifesteal.admin"), null))
     );
 

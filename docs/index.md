@@ -43,7 +43,7 @@ kill streaks, smurf detection, and optional EzSeasons integration for seasonal r
 | Server software | Paper, Purpur or Folia |
 | Minecraft | 1.21–1.21.11 or 26.1–26.4.1 |
 | Java | 21 for 1.21.x, 25 for 26.x |
-| Plugin version | 1.4.0 |
+| Plugin version | 1.5.0 |
 
 ---
 

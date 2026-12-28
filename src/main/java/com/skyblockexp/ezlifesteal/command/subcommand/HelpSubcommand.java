@@ -149,6 +149,9 @@ public class HelpSubcommand implements Subcommand {
         descriptions.put("hologram", "Manage the top leaderboard hologram.");
         descriptions.put("beacon", "Manage revive beacon whitelist and runtime requirements.");
         descriptions.put("smurf", "Open smurf management tools.");
+        descriptions.put("bounty", "View or place heart bounties on players.");
+        descriptions.put("bloodmoon", "Show or manage Blood Moon events.");
+        descriptions.put("protection", "Show or end your newcomer protection.");
         descriptions.put("test", "Run lifesteal simulation commands.");
         return descriptions;
     }
