@@ -17,7 +17,7 @@ Protected players take no part in PvP and keep their hearts on death until they 
 vanilla "time played" statistic, so existing players below the threshold are covered too).
 
 | Key | Default | Meaning |
-|-----|---------|---------|
+| ----- | --------- | --------- |
 | `enabled` | `false` | Turns the feature on. |
 | `duration-minutes` | `60` | Protected playtime. |
 | `block-attacking` / `block-being-attacked` | `true` | Which direction of PvP is blocked. |
@@ -29,13 +29,13 @@ vanilla "time played" statistic, so existing players below the threshold are cov
 ## Bounties (`bounty.yml`)
 
 | Command | Effect |
-|---------|--------|
+| --------- | -------- |
 | `/lifesteal bounty` | Lists the largest bounties. |
 | `/lifesteal bounty <player>` | Shows the bounty on an online player. |
 | `/lifesteal bounty <player> <hearts>` | Moves your hearts onto that player's bounty. |
 
 | Key | Default | Meaning |
-|-----|---------|---------|
+| ----- | --------- | --------- |
 | `enabled` | `false` | Allows new bounties. |
 | `min-hearts` / `max-hearts` | `1` / `20` | Per placement minimum and per target maximum. |
 | `keep-hearts` | `1` | Hearts the placer must keep. |
@@ -59,14 +59,14 @@ spores and a countdown bar, hostile mobs hit harder, and PvP hearts are multipli
 a broadcast. When it sets, the top hunters are listed and rewarded.
 
 | Command | Effect | Permission |
-|---------|--------|------------|
+| --------- | -------- | ------------ |
 | `/lifesteal bloodmoon` (or `bm`) | Time left or next event. | `lifesteal.command.base` |
 | `/lifesteal bloodmoon top` | Kills in the current or last event. | `lifesteal.command.base` |
 | `/lifesteal bloodmoon start [minutes]` | Start now. | `lifesteal.bloodmoon.manage` |
 | `/lifesteal bloodmoon stop` | End now, paying prizes. | `lifesteal.bloodmoon.manage` |
 
 | Section | Controls |
-|---------|----------|
+| --------- | ---------- |
 | `schedule` | Automatic start: interval or fixed `times` with `days` and `timezone`, warnings, `min-players`. |
 | `hearts` | Gain and loss multipliers, and whether combat logouts are affected. |
 | `worlds` | Which worlds take part (empty = all). |
