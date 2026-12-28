@@ -19,8 +19,22 @@ public class KillerRewardService {
                                   LifestealProfile killerProfile,
                                   LifestealManager manager,
                                   KillerOutcome killerOutcome) {
+        applyKillerReward(victim, killer, killerProfile, manager, killerOutcome, 1.0D);
+    }
+
+    /**
+     * @param itemMultiplier scales the number of heart items dropped; numeric gains are already scaled in
+     *                       {@code killerOutcome}
+     */
+    public void applyKillerReward(Player victim,
+                                  Player killer,
+                                  LifestealProfile killerProfile,
+                                  LifestealManager manager,
+                                  KillerOutcome killerOutcome,
+                                  double itemMultiplier) {
         if (killerOutcome.rewardMode() == KillerRewardMode.HEART_ITEM) {
-            giveHeartItemOrFallback(victim, killer, killerProfile, manager, killerOutcome.numericHeartGain());
+            giveHeartItemOrFallback(victim, killer, killerProfile, manager, killerOutcome.numericHeartGain(),
+                    itemMultiplier);
             return;
         }
         applyNumericHeartGain(killer, killerProfile, manager, killerOutcome.numericHeartGain());
@@ -30,7 +44,8 @@ public class KillerRewardService {
                                          Player killer,
                                          LifestealProfile killerProfile,
                                          LifestealManager manager,
-                                         double fallbackGain) {
+                                         double fallbackGain,
+                                         double itemMultiplier) {
         final var registry = plugin.getHeartRegistry();
         if (registry == null) {
             applyNumericHeartGain(killer, killerProfile, manager, fallbackGain);
@@ -48,7 +63,7 @@ public class KillerRewardService {
         }
 
         final com.skyblockexp.ezlifesteal.heart.Heart selected = heart;
-        final int giveAmount = Math.max(1, plugin.getDropHeartAmount());
+        final int giveAmount = (int) Math.max(1, Math.round(plugin.getDropHeartAmount() * itemMultiplier));
         AdapterSupport.runForPlayer(plugin.getPlugin(), killer, () -> {
             final ItemStack stack = selected.createItemStack();
             for (int i = 0; i < giveAmount; i++) {

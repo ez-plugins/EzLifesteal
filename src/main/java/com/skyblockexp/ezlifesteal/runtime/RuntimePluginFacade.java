@@ -5,6 +5,10 @@ import com.skyblockexp.ezlifesteal.config.BeaconSpawnSettings;
 import com.skyblockexp.ezlifesteal.config.LifestealConfigAdapter;
 import com.skyblockexp.ezlifesteal.config.MessageService;
 import com.skyblockexp.ezlifesteal.service.BeaconSpawnService;
+import com.skyblockexp.ezlifesteal.service.BloodMoonEventService;
+import com.skyblockexp.ezlifesteal.service.BloodMoonService;
+import com.skyblockexp.ezlifesteal.service.BountyService;
+import com.skyblockexp.ezlifesteal.service.NewcomerProtectionService;
 import com.skyblockexp.ezlifesteal.detector.AdminDetector;
 import com.skyblockexp.ezlifesteal.detector.SmurfDetector;
 import com.skyblockexp.ezlifesteal.heart.HeartRegistry;
@@ -113,6 +117,26 @@ public final class RuntimePluginFacade implements PluginAccessor {
 
     @Override public TeamBankService getTeamBankService() {
         return runtime.getTeamBankService();
+    }
+
+    @Override public NewcomerProtectionService getNewcomerProtectionService() {
+        final GrowthFeatureRuntimeService growth = runtime.getGrowthFeatures();
+        return growth == null ? null : growth.getProtectionService();
+    }
+
+    @Override public BountyService getBountyService() {
+        final GrowthFeatureRuntimeService growth = runtime.getGrowthFeatures();
+        return growth == null ? null : growth.getBountyService();
+    }
+
+    @Override public BloodMoonService getBloodMoonService() {
+        final GrowthFeatureRuntimeService growth = runtime.getGrowthFeatures();
+        return growth == null ? null : growth.getBloodMoonService();
+    }
+
+    @Override public BloodMoonEventService getBloodMoonEventService() {
+        final GrowthFeatureRuntimeService growth = runtime.getGrowthFeatures();
+        return growth == null ? null : growth.getBloodMoonEventService();
     }
 
     @Override public MobReward getMobReward(EntityType entityType) {

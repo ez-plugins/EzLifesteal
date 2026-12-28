@@ -66,6 +66,9 @@ import com.skyblockexp.ezlifesteal.util.SchedulerAdapter;
 import com.skyblockexp.ezlifesteal.util.ban.BanEntryView;
 import com.skyblockexp.ezlifesteal.util.ban.PlatformBanAdapter;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.io.InputStreamReader;
+import java.io.InputStream;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -186,6 +189,8 @@ public final class DefaultPluginRuntimeServices {
     private YamlConfiguration featureConfig;
 
     private File featureConfigFile;
+
+    private GrowthFeatureRuntimeService growthFeatures;
 
     private AdminConfigAdapter adminConfigAdapter;
 
@@ -532,6 +537,28 @@ public final class DefaultPluginRuntimeServices {
         return teamsApiTeamResolver;
     }
 
+    public GrowthFeatureRuntimeService getGrowthFeatures() {
+        return growthFeatures;
+    }
+
+    /** Creates and starts newcomer protection, bounties and Blood Moon events. */
+    public void startGrowthFeatures(PluginAccessor pluginAccessor) {
+        growthFeatures = new GrowthFeatureRuntimeService(plugin, pluginAccessor, this);
+        growthFeatures.start();
+    }
+
+    public void reloadGrowthFeatures() {
+        if (growthFeatures != null) {
+            growthFeatures.reload();
+        }
+    }
+
+    public void stopGrowthFeatures() {
+        if (growthFeatures != null) {
+            growthFeatures.stop();
+        }
+    }
+
     public PluginContext getPluginContext() {
         return pluginContext;
     }
@@ -685,6 +712,8 @@ public final class DefaultPluginRuntimeServices {
             englishConfiguration = languageConfiguration;
         }
 
+        // Keys added by an update are missing from language files already on disk.
+        registerMessagesFromSection(loadBundledEnglish());
         registerMessagesFromSection(englishConfiguration);
         if (languageConfiguration != null && languageConfiguration != englishConfiguration) {
             registerMessagesFromSection(languageConfiguration);
@@ -693,6 +722,19 @@ public final class DefaultPluginRuntimeServices {
         final ConfigurationSection legacySection = getConfig().getConfigurationSection("messages");
         registerMessagesFromSection(legacySection);
 
+    }
+
+    private YamlConfiguration loadBundledEnglish() {
+        try (InputStream stream = plugin.getResource("languages/en.yml")) {
+            if (stream == null) {
+                return null;
+            }
+            return YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        }
+        catch (IOException exception) {
+            getLogger().warning("Failed to read the bundled English messages: " + exception.getMessage());
+            return null;
+        }
     }
 
     private YamlConfiguration loadLanguageConfiguration(String language) {

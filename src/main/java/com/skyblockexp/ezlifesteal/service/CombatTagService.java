@@ -131,7 +131,11 @@ public class CombatTagService {
         final LifestealProfile profile = optionalProfile.get();
         final String playerName = player.getName() != null ? player.getName() : player.getUniqueId().toString();
         final double previousHearts = profile.getHearts();
-        final double heartsLostOnDeath = plugin.getHeartsLostOnDeath(player.getWorld().getName());
+        final BloodMoonService bloodMoon = plugin.getBloodMoonService();
+        // Logging out must not be a cheaper way to lose a Blood Moon fight.
+        final double heartsLostOnDeath = plugin.getHeartsLostOnDeath(player.getWorld().getName())
+                * (bloodMoon == null || !bloodMoon.getSettings().affectsCombatLogout()
+                        ? 1.0D : bloodMoon.lossMultiplier(player.getWorld().getName()));
         profile.removeHearts(heartsLostOnDeath, manager.getMinHearts());
         final double remainingHearts = profile.getHearts();
         final double heartsLost = Math.max(0.0, previousHearts - remainingHearts);

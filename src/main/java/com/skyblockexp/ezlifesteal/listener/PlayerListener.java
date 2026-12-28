@@ -12,6 +12,7 @@ import com.skyblockexp.ezlifesteal.service.LifestealManager;
 import com.skyblockexp.ezlifesteal.service.ParticleEffectService;
 import com.skyblockexp.ezlifesteal.service.PlayerDeathService;
 import com.skyblockexp.ezlifesteal.service.ReviveAnimationService;
+import com.skyblockexp.ezlifesteal.util.AttackerResolver;
 import com.skyblockexp.ezlifesteal.util.SchedulerAdapter;
 import java.util.Map;
 import java.util.UUID;
@@ -19,9 +20,6 @@ import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
-import org.bukkit.entity.TNTPrimed;
-import org.bukkit.entity.Tameable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -238,7 +236,7 @@ public class PlayerListener implements Listener {
         }
         final Entity damager = event.getDamager();
         combatTagService.recordDamager(victim.getUniqueId(), damager);
-        combatTagService.tryTagPlayers(victim, resolveAttacker(damager));
+        combatTagService.tryTagPlayers(victim, AttackerResolver.resolve(damager));
     }
 
     @EventHandler
@@ -338,22 +336,6 @@ public class PlayerListener implements Listener {
         }
         catch (Exception ignored) {
         }
-    }
-
-    private Player resolveAttacker(Entity damager) {
-        if (damager instanceof Player player) {
-            return player;
-        }
-        if (damager instanceof Projectile projectile && projectile.getShooter() instanceof Player shooter) {
-            return shooter;
-        }
-        if (damager instanceof TNTPrimed primed && primed.getSource() instanceof Player source) {
-            return source;
-        }
-        if (damager instanceof Tameable tameable && tameable.getOwner() instanceof Player owner) {
-            return owner;
-        }
-        return null;
     }
 
     @SuppressWarnings("unused")

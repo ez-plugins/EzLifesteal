@@ -196,11 +196,20 @@ public class LifestealManager {
             try {
                 profileRepository.resetAll(defaultHearts);
                 profiles.values().forEach(profile -> profile.setHearts(defaultHearts));
+                clearBounties();
             }
             catch (StorageException exception) {
                 throw new CompletionException(exception);
             }
         }, plugin.getStorageExecutor());
+    }
+
+    /** Escrowed hearts would otherwise survive a full reset. */
+    private void clearBounties() {
+        final var accessor = plugin.getPluginAccessor();
+        if (accessor != null && accessor.getBountyService() != null) {
+            accessor.getBountyService().clearAll();
+        }
     }
 
     public EzLifestealPlugin getPlugin() {

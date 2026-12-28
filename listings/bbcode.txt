@@ -1,4 +1,4 @@
-[CENTER][B]Current release (1.4.0):[/B] Paper, Purpur or Folia on Minecraft [B]1.21–1.21.11[/B] (Java 21) or [B]26.1–26.4.1[/B] (Java 25).
+[CENTER][B]Current release (1.5.0):[/B] Paper, Purpur or Folia on Minecraft [B]1.21–1.21.11[/B] (Java 21) or [B]26.1–26.4.1[/B] (Java 25).
 
 Run a configurable Lifesteal SMP where every heart matters.
 
@@ -49,6 +49,14 @@ Let players craft the Revive Voucher with an optional, deliberately expensive re
 [IMG]https://raw.githubusercontent.com/ez-plugins/EzLifesteal/30af5eaf969c4e7b684bb1b24ffb05ab7bce27f2/listings/images/leaderboard.jpg[/IMG][/CENTER]
 [IMG]https://raw.githubusercontent.com/ez-plugins/EzLifesteal/30af5eaf969c4e7b684bb1b24ffb05ab7bce27f2/listings/images/heart-bossbar.jpg[/IMG]
 Show hearts in an action bar or boss bar, place a leaderboard hologram, or use PlaceholderAPI in your scoreboard and tab list.
+
+[SIZE=5][B]Events and engagement[/B][/SIZE]
+[LIST]
+[*][B]Blood Moon events[/B]: timed, fixed-time or manual. Night sky, doubled PvP hearts, tougher mobs, kill announcements and prizes for the top hunters, with optional EzCountdown timers.
+[*][B]Heart bounties[/B]: /lifesteal bounty <player> <hearts> puts your hearts on a target for their killer to collect.
+[*][B]Newcomer protection[/B]: new players stay out of PvP and keep their hearts until they have played long enough.
+[/LIST]
+All three are off until you enable them. [URL=https://github.com/ez-plugins/EzLifesteal/blob/main/docs/features/growth-features.md]Feature guide[/URL]
 
 [SIZE=5][B]Getting started[/B][/SIZE]
 [LIST=1]

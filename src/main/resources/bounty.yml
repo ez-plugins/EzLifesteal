@@ -1,0 +1,36 @@
+# ==============================================================
+# EzLifesteal - Heart bounties
+# /lifesteal bounty <player> <hearts>
+# Apply changes with /lifesteal reload
+# ==============================================================
+enabled: false
+
+# Smallest amount one placement may add.
+min-hearts: 1.0
+# Largest total bounty on one player.
+max-hearts: 20.0
+# Hearts a player must still have after placing (never below min-hearts in lifesteal-core.yml).
+keep-hearts: 1.0
+# Wait between two placements by the same player (0 = none).
+cooldown-seconds: 0
+# Entries shown by /lifesteal bounty.
+list-size: 10
+# Refuse bounties on players under newcomer protection.
+protect-newcomers: true
+
+announce:
+  placed: true
+  claimed: true
+
+# Sounds are Minecraft sound keys. Set sound to "" to silence one.
+effects:
+  # Harmless lightning where the target died.
+  lightning-on-claim: true
+  placed-sound:
+    sound: block.note_block.bell
+    volume: 1.0
+    pitch: 0.6
+  claimed-sound:
+    sound: ui.toast.challenge_complete
+    volume: 1.0
+    pitch: 1.0

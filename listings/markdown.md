@@ -1,4 +1,4 @@
-**Current release (1.4.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Older Minecraft versions listed on this project belong to old releases.
+**Current release (1.5.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Older Minecraft versions listed on this project belong to old releases.
 
 Build a configurable Lifesteal SMP with heart progression, tradeable vouchers, staff tools and timed revive events. Designed for Paper servers with optional integrations.
 
@@ -33,6 +33,14 @@ Combat logout protection uses a configurable tag window. Kill streak milestones 
 Define custom heart tiers in hearts.yml and configure shop icons, quantities, prices and lore in shop.yml. Players can trade or consume vouchers, transfer hearts and withdraw heart items. Shop purchases require Vault and an economy provider.
 
 ![Heart voucher tooltip](https://raw.githubusercontent.com/ez-plugins/EzLifesteal/30af5eaf969c4e7b684bb1b24ffb05ab7bce27f2/listings/images/heart-voucher.jpg)
+
+## Blood Moon events
+
+Start them on a timer, at fixed times or by command. The sky turns to night, PvP hearts are doubled, mobs hit harder, every kill is announced and the top hunters win prizes. Titles, sounds, particles, boss bar, multipliers and rewards are all set in blood-moon.yml, with optional EzCountdown timers.
+
+## Bounties and newcomer protection
+
+Players put their own hearts on a target with `/lifesteal bounty <player> <hearts>`, and the killer collects them. Newcomer protection keeps new players out of PvP and safe from heart loss until they have played long enough. All three features are off until you enable them. [Feature guide](https://github.com/ez-plugins/EzLifesteal/blob/main/docs/features/growth-features.md)
 
 ## Revive beacons
 

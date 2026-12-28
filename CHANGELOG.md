@@ -12,6 +12,28 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 
 ---
 
+## [1.5.0] - 2026-12-28
+
+### Added
+
+- Newcomer protection: new players cannot take part in PvP or lose hearts until they reach a playtime threshold.
+  `/lifesteal protection [off]`. Configured in `newcomer-protection.yml`.
+- Heart bounties: `/lifesteal bounty <player> <hearts>` puts your hearts on a player for their killer to collect, with cooldowns, announcements and effects set in `bounty.yml`.
+- Blood Moon events: interval, fixed-time or admin-started events with night sky, titles, sounds, particles,
+  boss bar, tougher mobs, multiplied PvP hearts, first-blood and kill announcements, and a hunters' leaderboard
+  with prizes. `/lifesteal bloodmoon [top|start [minutes]|stop]`, configured in `blood-moon.yml`, with optional EzCountdown timers.
+- Permissions `lifesteal.bounty` (default: everyone) and `lifesteal.bloodmoon.manage` (admins).
+
+### Fixed
+
+- `/lifesteal teambank` and `/lifesteal teambank-admin` were reported as unknown subcommands on a running server.
+- Messages added by an update were blank when the language file on disk did not have them yet; they now show in
+  English.
+
+> **Upgrading:** all three features are off by default. Their files are created on the first start.
+
+---
+
 ## [1.4.0] - 2026-12-27
 
 ### Added

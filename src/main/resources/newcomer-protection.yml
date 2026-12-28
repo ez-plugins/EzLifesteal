@@ -1,0 +1,25 @@
+# ==============================================================
+# EzLifesteal - Newcomer protection
+# Apply changes with /lifesteal reload
+# ==============================================================
+enabled: false
+
+# Total playtime during which a player stays protected.
+duration-minutes: 60
+
+# Protected players cannot damage other players.
+block-attacking: true
+# Protected players cannot be damaged by other players.
+block-being-attacked: true
+# Protected players keep their hearts when they die.
+prevent-heart-loss: true
+# Players may end protection early with /lifesteal protection off.
+allow-opt-out: true
+
+messages:
+  # Remind protected players when they join.
+  on-join: true
+  # Tell players when their protection runs out.
+  on-expiry: true
+  # Minimum time between two "attack blocked" messages.
+  blocked-cooldown-seconds: 3

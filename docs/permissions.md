@@ -22,9 +22,9 @@ This file documents every permission node declared by EzLifesteal and how inheri
 | Node | Default | Includes |
 | --- | --- | --- |
 | `lifesteal.*` | op | `lifesteal.admin`, `lifesteal.mod`, `lifesteal.player` |
-| `lifesteal.player` | true | `lifesteal.command.base`, `lifesteal.top`, `lifesteal.transfer`, `lifesteal.withdraw`, `lifesteal.teambank.balance`, `lifesteal.teambank.deposit`, `lifesteal.teambank.withdraw` |
+| `lifesteal.player` | true | `lifesteal.command.base`, `lifesteal.top`, `lifesteal.transfer`, `lifesteal.withdraw`, `lifesteal.teambank.balance`, `lifesteal.teambank.deposit`, `lifesteal.teambank.withdraw`, `lifesteal.bounty` |
 | `lifesteal.mod` | op | `lifesteal.player`, `lifesteal.alert`, `lifesteal.manage.view`, `lifesteal.smurf.manage`, `lifesteal.scoreboard.*` |
-| `lifesteal.admin` | op | `lifesteal.mod`, `lifesteal.manage.*`, `lifesteal.admin.banlist`, `lifesteal.reload`, `lifesteal.preset`, `lifesteal.test` |
+| `lifesteal.admin` | op | `lifesteal.mod`, `lifesteal.manage.*`, `lifesteal.admin.banlist`, `lifesteal.reload`, `lifesteal.preset`, `lifesteal.bloodmoon.manage`, `lifesteal.test` |
 | `lifesteal.manage.*` | op | `lifesteal.manage.view`, `lifesteal.manage.modify`, `lifesteal.manage.resetall` |
 | `lifesteal.scoreboard.*` | op | `lifesteal.scoreboard.place`, `lifesteal.scoreboard.remove` |
 
@@ -35,6 +35,7 @@ This file documents every permission node declared by EzLifesteal and how inheri
 | `lifesteal.command.base` | true | Use `/lifesteal` and basic command entrypoints. |
 | `lifesteal.top` | true | View `/lifesteal top` leaderboard. |
 | `lifesteal.transfer` | true | Transfer hearts using `/lifesteal transfer`. |
+| `lifesteal.bounty` | true | View and place heart bounties. |
 | `lifesteal.withdraw` | true | Withdraw hearts as a voucher using `/lifesteal withdraw`. |
 | `lifesteal.teambank.balance` | true | View shared team bank hearts using `/lifesteal teambank balance`. |
 | `lifesteal.teambank.deposit` | true | Deposit hearts into your team's bank using `/lifesteal teambank deposit`. |
@@ -53,6 +54,7 @@ This file documents every permission node declared by EzLifesteal and how inheri
 | Node | Default | Purpose |
 | --- | --- | --- |
 | `lifesteal.reload` | false | Reload plugin config/services. |
+| `lifesteal.bloodmoon.manage` | false | Start and stop Blood Moon events. |
 | `lifesteal.preset` | false | Apply gameplay presets. |
 | `lifesteal.teambank.admin` | false | Administer team heart banks. |
 | `lifesteal.test` | false | Use `/lifesteal test` simulation commands. |
