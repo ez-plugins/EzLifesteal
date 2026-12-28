@@ -29,6 +29,8 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 - `/lifesteal teambank` and `/lifesteal teambank-admin` were reported as unknown subcommands on a running server.
 - Messages added by an update were blank when the language file on disk did not have them yet; they now show in
   English.
+- A preset that changes one nested setting, such as `team-bank.enabled`, no longer removes the other settings in
+  that section ([#82](https://github.com/ez-plugins/EzLifesteal/pull/82), thanks [nickdoa](https://github.com/nickdoa)).
 
 > **Upgrading:** all three features are off by default. Their files are created on the first start.
 
