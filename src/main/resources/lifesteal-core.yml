@@ -45,15 +45,39 @@ ban-when-zero-hearts: true
 zero-heart-ban-message: "You have run out of hearts."
 zero-heart-kick-message: "You have run out of hearts."
 
+# How long a player who loses their last heart stays banned, when ban-when-zero-hearts is on.
+# 0 keeps them banned until revived. Examples: 30m, 24h, 7d, 1d12h.
+# %duration% can be used in the ban and kick messages above.
+elimination:
+  duration: 0
+  # Hearts given back when the time is up. 0 gives the starting hearts.
+  hearts-after-expiry: 0
+
 # Commands execute as console and support placeholders:
 #   %player% / %victim% / %player_uuid% / %victim_uuid%
 #   %killer% / %killer_uuid%
 #   %hearts% / %remaining_hearts%
 # zero-heart-commands: []
 
+# A death within this many seconds of being hit by a player counts as that player's kill, even when the
+# final blow was a fall, lava, fire or a bed or respawn anchor explosion. 0 turns this off.
+kill-credit:
+  window-seconds: 15.0
+
 combat-logout-protection:
   enabled: false
   tag-duration-seconds: 15.0
+  # Give the heart to the player the logger was fighting.
+  reward-attacker: true
+
+# Turn PvP mechanics off in lifesteal worlds by setting them to false.
+pvp-rules:
+  # Damage from end crystal explosions.
+  crystal-damage: true
+  # Damage from exploding respawn anchors and beds.
+  anchor-and-bed-damage: true
+  # Totems of undying saving a player from death.
+  totems: true
 
 heart-consumption-effects:
   enabled: true

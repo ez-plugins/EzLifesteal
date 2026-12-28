@@ -34,6 +34,8 @@ This page lists all player, moderator, and admin commands exposed by EzLifesteal
 | `/lifesteal protection [off]` | Shows or ends your newcomer protection. | `lifesteal.command.base` |
 | `/lifesteal bloodmoon [top]` | Shows the Blood Moon status or leaderboard. | `lifesteal.command.base` |
 | `/lifesteal bloodmoon start [minutes]` / `stop` | Starts or ends a Blood Moon. | `lifesteal.bloodmoon.manage` |
+| `/lifesteal setup` | Opens a menu to change hearts, bans, elimination length, PvP rules and presets. | `lifesteal.setup` |
+| `/lifesteal import lifestealz [confirm]` | Previews, then imports, hearts and eliminations from `plugins/LifeStealZ`. Physical LifeStealZ heart items are not converted. | `lifesteal.import` |
 | `/lifesteal withdraw` | Withdraws one configured basic heart voucher from your heart count. | `lifesteal.withdraw` |
 | `/lifesteal teambank balance` | Shows your current team heart bank balance. | `lifesteal.teambank.balance` |
 | `/lifesteal teambank deposit <amount>` | Deposits hearts from your profile into your team's shared bank. | `lifesteal.teambank.deposit` |

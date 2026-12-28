@@ -1,6 +1,19 @@
 **Current release (1.5.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Older Minecraft versions listed on this project belong to old releases.
 
-Build a configurable Lifesteal SMP with heart progression, tradeable vouchers, staff tools and timed revive events. Designed for Paper servers with optional integrations.
+**EzLifesteal is a free, open-source Minecraft Lifesteal plugin** for Paper, Purpur and Folia servers. Kill a player and you take their heart; die and you lose one; run out and you are eliminated until a teammate revives you. Players need no client mods.
+
+## What you get in one Lifesteal SMP plugin
+
+- **Heart stealing** with your own start, minimum and maximum hearts, per world
+- **Elimination and revives** with revive beacons and a craftable revive voucher
+- **Heart items and shop**: withdraw, trade, craft and buy hearts
+- **Events**: Blood Moon, heart bounties and newcomer protection
+- **Anti-abuse**: smurf and kill-farm detection, combat logout protection
+- **Ready-made presets**: lifesteal, casual and hardcore
+- **In-game setup menu**: `/lifesteal setup` changes hearts, bans, PvP rules and presets
+- **PvP rules**: switch off end crystal damage, anchor and bed damage, or totems
+- **No escaping by logging out**: the combat logger's heart goes to their opponent (combat logout protection)
+- **Storage and translations**: YAML, SQLite or MySQL, eight languages, PlaceholderAPI
 
 ![Live heart display](https://raw.githubusercontent.com/ez-plugins/EzLifesteal/30af5eaf969c4e7b684bb1b24ffb05ab7bce27f2/listings/images/heart-overlay.jpg)
 
@@ -88,10 +101,32 @@ EzLifesteal starts without these integrations. Enable team kill bypass in lifest
 ## Getting started
 
 1. Place the JAR in plugins/ and restart the server.
-2. Review lifesteal-core.yml, storage.yml, features.yml and the generated templates. YAML and MySQL storage are supported.
+2. Review lifesteal-core.yml, storage.yml, features.yml and the generated templates. YAML, SQLite and MySQL storage are supported.
 3. Assign lifesteal.player, lifesteal.mod and lifesteal.admin to the appropriate groups.
 4. Use /lifesteal reload after configuration changes. Test your settings on a staging server.
 
 Eight editable language translations are included. PlaceholderAPI supports %ezlifesteal_hearts%, %ezlifesteal_default_hearts% and ranked placeholders such as %ezlifesteal_top_1_name%.
+
+## Lifesteal plugin FAQ
+
+### What is a Lifesteal SMP?
+
+A survival multiplayer server where PvP kills move hearts from the victim to the killer. Players who lose their last heart are eliminated until revived.
+
+### Is EzLifesteal free?
+
+Yes. It is free and open source under the MIT license.
+
+### Which server software and Minecraft versions are supported?
+
+Paper, Purpur and Folia on Minecraft 1.21–1.21.11 (Java 21) or 26.1–26.4.1 (Java 25).
+
+### Can eliminated players come back?
+
+Yes. A teammate uses a revive voucher at a beacon.
+
+### Can I run Lifesteal without bans?
+
+Yes. Apply the casual preset with `/lifesteal preset casual confirm`, or turn bans off in lifesteal-core.yml.
 
 [Commands](https://github.com/ez-plugins/EzLifesteal/blob/main/docs/commands.md) · [Permissions](https://github.com/ez-plugins/EzLifesteal/blob/main/docs/permissions.md) · [Configuration](https://github.com/ez-plugins/EzLifesteal/blob/main/docs/configuration.md) · [Discord](https://discord.gg/yWP95XfmBS)

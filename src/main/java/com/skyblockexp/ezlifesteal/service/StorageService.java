@@ -11,6 +11,7 @@ import com.skyblockexp.ezlifesteal.storage.provider.StorageProvider;
 import com.skyblockexp.ezlifesteal.storage.repository.BanRepository;
 import com.skyblockexp.ezlifesteal.storage.repository.ProfileRepository;
 import com.skyblockexp.ezlifesteal.storage.repository.TeamBankRepository;
+import com.skyblockexp.ezlifesteal.storage.sqlite.SqliteStorageProvider;
 import com.skyblockexp.ezlifesteal.storage.yaml.YamlStorageProvider;
 import com.skyblockexp.ezlifesteal.util.PluginLifecycleSupport;
 import java.io.File;
@@ -124,6 +125,11 @@ public class StorageService {
     private StorageProvider createStorageProvider(String normalizedType, String configuredType) {
         return switch (normalizedType) {
             case "MYSQL" -> createMySqlProviderOrFallback();
+            case "SQLITE" -> {
+                final File folder = new File(plugin.getDataFolder(), "data");
+                storageSummary = "SQLite storage (" + new File(folder, "lifesteal.db").getPath() + ")";
+                yield new SqliteStorageProvider(folder);
+            }
             case "YML", "YAML" -> createYamlProvider("players.yml", null);
             default -> {
                 final String reportedType = configuredType == null ? normalizedType : configuredType;

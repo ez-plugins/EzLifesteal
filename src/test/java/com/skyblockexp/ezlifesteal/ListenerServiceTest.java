@@ -1,9 +1,12 @@
 package com.skyblockexp.ezlifesteal;
 
+import com.skyblockexp.ezlifesteal.gui.SetupGuiListener;
 import com.skyblockexp.ezlifesteal.gui.ShopGuiListener;
 import com.skyblockexp.ezlifesteal.gui.SmurfGuiListener;
+import com.skyblockexp.ezlifesteal.listener.ExplosionCreditListener;
 import com.skyblockexp.ezlifesteal.listener.MobListener;
 import com.skyblockexp.ezlifesteal.listener.PlayerListener;
+import com.skyblockexp.ezlifesteal.listener.PvpRulesListener;
 import com.skyblockexp.ezlifesteal.runtime.DefaultPluginRuntimeServices;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import com.skyblockexp.ezlifesteal.service.ListenerService;
@@ -47,13 +50,14 @@ class ListenerServiceTest {
             // verify setPlayerListener called with a PlayerListener
             verify(runtime, times(1)).setPlayerListener(org.mockito.ArgumentMatchers.any(PlayerListener.class));
 
-            // verify plugin manager registered 4 listeners
+            // verify plugin manager registered 7 listeners
             ArgumentCaptor<Listener> captor = ArgumentCaptor.forClass(Listener.class);
-            verify(pluginManager, times(4)).registerEvents(captor.capture(), eq(plugin));
+            verify(pluginManager, times(7)).registerEvents(captor.capture(), eq(plugin));
             Set<Class<?>> listenerTypes =
                     captor.getAllValues().stream().map(Object::getClass).collect(Collectors.toSet());
 
-            assertEquals(Set.of(PlayerListener.class, MobListener.class, SmurfGuiListener.class, ShopGuiListener.class),
+            assertEquals(Set.of(PlayerListener.class, MobListener.class, SmurfGuiListener.class, ShopGuiListener.class,
+                    ExplosionCreditListener.class, SetupGuiListener.class, PvpRulesListener.class),
                     listenerTypes);
         }
     }

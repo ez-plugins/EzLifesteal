@@ -114,6 +114,18 @@ A player who disconnects while combat-tagged will still lose hearts as if they d
 
 ---
 
+## Indirect kills
+
+End crystal kills count for the player who set the crystal off. Bed and respawn anchor explosions, and falls,
+lava or fire shortly after a player's hit, also count for that player:
+
+```yaml
+kill-credit:
+  window-seconds: 15.0
+```
+
+---
+
 ## Health scaling
 
 If you want the on-screen heart row to always display at a fixed size regardless of actual max health, enable health scaling:

@@ -133,6 +133,27 @@ public class PlayerDeathService {
         plugin.requestTopHologramUpdate();
     }
 
+    /**
+     * Gives the player a combat logger was fighting what a kill would have given them.
+     */
+    public void rewardCombatLogout(Player victim, Player attacker, double heartsTaken) {
+        if (attacker == null || !attacker.isOnline() || attacker.getUniqueId().equals(victim.getUniqueId())) {
+            return;
+        }
+        final var config = plugin.getLifestealConfigAdapter();
+        if (config != null && !config.getBoolean("combat-logout-protection.reward-attacker", true)) {
+            return;
+        }
+        if (plugin.isTeamKillBypassEnabled() && plugin.shouldBypassForTeamKill(attacker, victim)) {
+            return;
+        }
+        final LifestealManager manager = plugin.getLifestealManager();
+        rewardKiller(victim, attacker, manager, plugin.getAdminDetector(), plugin.getKillStreakManager());
+        payBounty(victim, attacker, manager);
+        recordBloodMoonKill(victim, attacker, heartsTaken);
+        plugin.requestTopHologramUpdate();
+    }
+
     private void rewardKiller(Player victim,
                               Player killer,
                               LifestealManager manager,

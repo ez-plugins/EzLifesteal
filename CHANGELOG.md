@@ -10,6 +10,23 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 
 ## [Unreleased]
 
+### Added
+
+- Timed eliminations: `elimination.duration` in `lifesteal-core.yml` (for example `24h`) ends a zero-heart ban on its
+  own and gives the player their starting hearts back.
+- `/lifesteal setup`: a menu for hearts, bans, elimination length, PvP rules and presets (`lifesteal.setup`).
+- `pvp-rules` in `lifesteal-core.yml` to switch off end crystal damage, anchor and bed damage, or totems.
+- SQLite storage (`type: SQLITE` in `storage.yml`); existing YAML data is copied into a new database.
+- Combat loggers now hand the heart to the player they were fighting
+  (`combat-logout-protection.reward-attacker`, on by default).
+- `/lifesteal import lifestealz [confirm]` copies hearts and eliminations from LifeStealZ (SQLite or MySQL).
+- `kill-credit.window-seconds` in `lifesteal-core.yml` (default 15): a death shortly after a player's hit counts as
+  that player's kill, including bed and respawn anchor explosions, lava, fire and falls.
+
+### Fixed
+
+- End crystal hits now start combat tags and are blocked by newcomer protection.
+
 ---
 
 ## [1.5.0] - 2026-12-28

@@ -17,7 +17,7 @@ softdepend:
 commands:
   lifesteal:
     description: Main command for EzLifesteal
-    usage: /lifesteal <help|about|hearts|set|add|remove|reset|revive|resetall|transfer|bounty|bloodmoon|protection|teambank|withdraw|top|shop|smurf|reload|preset|test|hologram|beacon>
+    usage: /lifesteal <help|about|hearts|set|add|remove|reset|revive|resetall|transfer|bounty|bloodmoon|protection|teambank|withdraw|top|shop|smurf|reload|preset|setup|import|test|hologram|beacon>
     permission: lifesteal.command.base
   hearts:
     description: Open the heart voucher shop
@@ -80,6 +80,12 @@ permissions:
     default: false
   lifesteal.preset:
     description: Apply gameplay presets with /lifesteal preset
+    default: false
+  lifesteal.import:
+    description: Import player data with /lifesteal import
+    default: false
+  lifesteal.setup:
+    description: Change settings with /lifesteal setup
     default: false
   lifesteal.alert:
     description: Receive smurf farming alerts
@@ -147,6 +153,8 @@ permissions:
       lifesteal.admin.banlist: true
       lifesteal.reload: true
       lifesteal.preset: true
+      lifesteal.setup: true
+      lifesteal.import: true
       lifesteal.bloodmoon.manage: true
       lifesteal.teambank.admin: true
       lifesteal.test: true

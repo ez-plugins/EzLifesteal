@@ -36,7 +36,7 @@ public class NewcomerProtectionListener implements Listener {
         if (!(event.getEntity() instanceof Player victim)) {
             return;
         }
-        final Player attacker = AttackerResolver.resolve(event.getDamager());
+        final Player attacker = AttackerResolver.resolve(event);
         if (attacker == null || attacker.getUniqueId().equals(victim.getUniqueId()) || !isActiveIn(victim)) {
             return;
         }
