@@ -45,9 +45,11 @@ public class PresetService {
                 continue;
             }
             final Map<String, Object> values = new LinkedHashMap<>();
-            for (String key : settings.getKeys(false)) {
-                values.put(key, settings.get(key));
-            }
+            settings.getValues(true).forEach((key, value) -> {
+                if (!(value instanceof ConfigurationSection)) {
+                    values.put(key, value);
+                }
+            });
             if (!values.isEmpty()) {
                 presets.add(new Preset(name, root.getString(name + ".description", ""),
                         Collections.unmodifiableMap(values)));

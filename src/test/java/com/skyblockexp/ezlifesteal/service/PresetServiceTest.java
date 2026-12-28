@@ -2,6 +2,7 @@ package com.skyblockexp.ezlifesteal.service;
 
 import com.skyblockexp.ezlifesteal.config.ConfigLoader;
 import com.skyblockexp.ezlifesteal.model.Preset;
+import com.skyblockexp.ezlifesteal.model.PresetChange;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -63,6 +64,33 @@ class PresetServiceTest {
         assertTrue(Files.readString(core.toPath()).contains("# EzLifesteal - Core gameplay settings"));
         assertTrue(YamlConfiguration.loadConfiguration(folder.resolve("lifesteal-core.yml.bak").toFile())
                 .getBoolean("ban-when-zero-hearts"));
+    }
+
+    @Test
+    void nestedPresetChangesOnlyTheSpecifiedSetting() throws IOException {
+        final File core = folder.resolve("lifesteal-core.yml").toFile();
+        final YamlConfiguration settings = YamlConfiguration.loadConfiguration(core);
+        settings.set("team-bank.max-hearts", 75.0);
+        settings.save(core);
+        Files.writeString(folder.resolve("presets.yml"), """
+                presets:
+                  teams:
+                    settings:
+                      team-bank:
+                        enabled: true
+                """);
+        final Preset teams = service.find("teams").orElseThrow();
+        final List<PresetChange> preview = service.preview(teams);
+
+        service.apply(teams);
+
+        final YamlConfiguration applied = YamlConfiguration.loadConfiguration(core);
+        assertTrue(applied.getBoolean("team-bank.enabled"));
+        assertEquals(75.0, applied.get("team-bank.max-hearts"));
+        assertEquals(List.of(new PresetChange("team-bank.enabled", false, true)), preview);
+        assertTrue(service.apply(teams).isEmpty());
+        final File backup = folder.resolve("lifesteal-core.yml.bak").toFile();
+        assertEquals(false, YamlConfiguration.loadConfiguration(backup).get("team-bank.enabled"));
     }
 
     @Test
