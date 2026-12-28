@@ -74,6 +74,9 @@ public class LifestealTabCompleter implements TabCompleter {
                 case "protection": {
                     return filter(List.of("off"), prefix);
                 }
+                case "import": {
+                    return filter(List.of("lifestealz"), prefix);
+                }
                 case "preset": {
                     return filter(List.of("lifesteal", "casual", "hardcore"), prefix);
                 }
@@ -91,7 +94,7 @@ public class LifestealTabCompleter implements TabCompleter {
             }
         }
 
-        if (sub.equals("preset") && args.length == 3) {
+        if ((sub.equals("preset") || sub.equals("import")) && args.length == 3) {
             return filter(List.of("confirm"), args[2] == null ? "" : args[2]);
         }
 

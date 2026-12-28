@@ -9,7 +9,7 @@
 
 **Current release (1.5.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Minecraft 1.20.x and older are not supported by this release.
 
-EzLifesteal is a production-ready Paper plugin for running Lifesteal game modes on Minecraft servers. It gives server owners full control over heart gain/loss, progression, anti-abuse systems, seasonal resets, and monetization-friendly options while staying lightweight and configurable.
+EzLifesteal is a free, open-source **Minecraft Lifesteal plugin** for Paper, Purpur and Folia servers. It gives server owners full control over heart gain/loss, progression, anti-abuse systems, seasonal resets, and monetization-friendly options while staying lightweight and configurable.
 
 ## Quick links
 
@@ -30,7 +30,7 @@ EzLifesteal is a production-ready Paper plugin for running Lifesteal game modes 
 
 ## Presets
 
-Switch rules in game: `/lifesteal preset casual` previews the change and `/lifesteal preset casual confirm` applies
+Change the main settings in a menu with `/lifesteal setup`. Switch rules in game: `/lifesteal preset casual` previews the change and `/lifesteal preset casual confirm` applies
 it. The presets are `lifesteal` (default, with elimination), `casual` (no elimination) and `hardcore`. See the
 [preset guide](docs/presets.md).
 
@@ -40,7 +40,7 @@ it. The presets are `lifesteal` (default, with elimination), `casual` (no elimin
 - **Built-in heart ecosystem** with heart items, recipes, and a shop flow.
 - **Competitive features** including killstreak rewards and leaderboard/hologram support.
 - **Operational controls** with admin detection and smurf detection tooling.
-- **Deployment flexibility** with YAML or MySQL storage backends.
+- **Deployment flexibility** with YAML, SQLite or MySQL storage backends.
 - **Safe optional integrations**: missing dependencies degrade gracefully without preventing server startup.
 
 ## Core features

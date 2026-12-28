@@ -59,6 +59,7 @@ import com.skyblockexp.ezlifesteal.storage.provider.StorageProvider;
 import com.skyblockexp.ezlifesteal.storage.repository.BanRepository;
 import com.skyblockexp.ezlifesteal.storage.repository.ProfileRepository;
 import com.skyblockexp.ezlifesteal.storage.repository.TeamBankRepository;
+import com.skyblockexp.ezlifesteal.storage.sqlite.SqliteStorageProvider;
 import com.skyblockexp.ezlifesteal.storage.yaml.YamlStorageProvider;
 import com.skyblockexp.ezlifesteal.util.PlayerLookupService;
 import com.skyblockexp.ezlifesteal.util.PluginLifecycleSupport;
@@ -323,6 +324,8 @@ public final class DefaultPluginRuntimeServices {
     private boolean combatLogoutProtectionEnabled;
 
     private long combatLogoutTagDurationMillis;
+
+    private long killCreditWindowMillis;
 
     private boolean smurfDetectionEnabled;
 
@@ -880,6 +883,11 @@ public final class DefaultPluginRuntimeServices {
                         table,
                         useSsl ? "on" : "off"
                 );
+                break;
+            case "SQLITE":
+                final File sqliteFolder = new File(getDataFolder(), "data");
+                storageProvider = new SqliteStorageProvider(sqliteFolder);
+                storageSummary = "SQLite storage (" + new File(sqliteFolder, "lifesteal.db").getPath() + ")";
                 break;
             case "YML":
             case "YAML":
@@ -1459,6 +1467,8 @@ public final class DefaultPluginRuntimeServices {
         combatLogoutProtectionEnabled = adapter.getBoolean("combat-logout-protection.enabled", false);
         final double seconds = adapter.getDouble("combat-logout-protection.tag-duration-seconds", 15.0);
         combatLogoutTagDurationMillis = Double.isFinite(seconds) ? Math.max(1L, (long) (seconds * 1000)) : 15000L;
+        final double creditSeconds = adapter.getDouble("kill-credit.window-seconds", 15.0);
+        killCreditWindowMillis = Double.isFinite(creditSeconds) ? Math.max(0L, (long) (creditSeconds * 1000)) : 15000L;
         zeroHeartCommands = settings.zeroHeartCommands();
         zeroHeartBanMessage = adapter.getString("zero-heart-ban-message", "You have run out of hearts.");
         zeroHeartKickMessage = adapter.getString("zero-heart-kick-message", "You have run out of hearts.");
@@ -1787,6 +1797,10 @@ public final class DefaultPluginRuntimeServices {
 
     public boolean isCombatLogoutProtectionEnabled() {
         return combatLogoutProtectionEnabled;
+    }
+
+    public long getKillCreditWindowMillis() {
+        return killCreditWindowMillis;
     }
 
     public long getCombatLogoutTagDurationMillis() {

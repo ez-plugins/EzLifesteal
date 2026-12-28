@@ -97,3 +97,10 @@ Avoid switching backends repeatedly during an active ban window — reconciliati
 ## Config reference
 
 - [Storage (`storage.yml`)](../config/storage) — exhaustive key reference with MySQL schema details
+
+## SQLite
+
+Set `type: SQLITE` in `storage.yml` to keep everything in `plugins/EzLifesteal/data/lifesteal.db`. The first
+start with a new database copies the existing YAML players, bans and team banks; the YAML files are left in
+place. Restart the server after changing the type.
+

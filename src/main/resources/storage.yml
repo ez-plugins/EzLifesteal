@@ -3,6 +3,7 @@
 # ==============================================================
 # type values:
 # - YAML  (flat file, easiest setup)
+# - SQLITE (one database file; existing YAML data is copied over the first time)
 # - MYSQL (recommended for larger or networked servers)
 
 type: YAML

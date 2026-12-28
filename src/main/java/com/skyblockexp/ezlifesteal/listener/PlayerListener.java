@@ -8,14 +8,18 @@ import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import com.skyblockexp.ezlifesteal.service.BanEnforcementService;
 import com.skyblockexp.ezlifesteal.service.BeaconReviveService;
 import com.skyblockexp.ezlifesteal.service.CombatTagService;
+import com.skyblockexp.ezlifesteal.service.KillCreditService;
 import com.skyblockexp.ezlifesteal.service.LifestealManager;
 import com.skyblockexp.ezlifesteal.service.ParticleEffectService;
 import com.skyblockexp.ezlifesteal.service.PlayerDeathService;
 import com.skyblockexp.ezlifesteal.service.ReviveAnimationService;
+import com.skyblockexp.ezlifesteal.service.TimedEliminationService;
 import com.skyblockexp.ezlifesteal.util.AttackerResolver;
 import com.skyblockexp.ezlifesteal.util.SchedulerAdapter;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.UUID;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
@@ -43,6 +47,7 @@ public class PlayerListener implements Listener {
 
     private final BeaconReviveService beaconReviveService;
 
+    private final KillCreditService killCreditService;
 
     private String banMessage;
 
@@ -67,6 +72,7 @@ public class PlayerListener implements Listener {
                 null,
                 null,
                 null,
+                null,
                 banMessage,
                 kickMessage,
                 combatLogoutProtectionEnabled,
@@ -79,6 +85,22 @@ public class PlayerListener implements Listener {
                           PlayerDeathService playerDeathService,
                           ParticleEffectService particleEffectService,
                           BeaconReviveService beaconReviveService,
+                          String banMessage,
+                          String kickMessage,
+                          boolean combatLogoutProtectionEnabled,
+                          long combatLogoutTagDurationMillis) {
+        this(plugin, banEnforcementService, combatTagService, playerDeathService, particleEffectService,
+                beaconReviveService, null, banMessage, kickMessage, combatLogoutProtectionEnabled,
+                combatLogoutTagDurationMillis);
+    }
+
+    public PlayerListener(PluginAccessor plugin,
+                          BanEnforcementService banEnforcementService,
+                          CombatTagService combatTagService,
+                          PlayerDeathService playerDeathService,
+                          ParticleEffectService particleEffectService,
+                          BeaconReviveService beaconReviveService,
+                          KillCreditService killCreditService,
                           String banMessage,
                           String kickMessage,
                           boolean combatLogoutProtectionEnabled,
@@ -99,6 +121,9 @@ public class PlayerListener implements Listener {
         this.beaconReviveService = beaconReviveService == null
                 ? new BeaconReviveService(plugin, new ReviveAnimationService(plugin))
                 : beaconReviveService;
+        this.killCreditService = killCreditService == null
+                ? new KillCreditService(() -> 0L, System::currentTimeMillis, Bukkit::getPlayer)
+                : killCreditService;
         this.combatTags = this.combatTagService.getCombatTags();
         this.lastDamagers = this.combatTagService.getLastDamagers();
         this.banMessage = banMessage;
@@ -142,6 +167,7 @@ public class PlayerListener implements Listener {
                 });
                 return;
             }
+            new TimedEliminationService(plugin).restoreIfExpired(profile, manager);
             SchedulerAdapter.run(plugin.getPlugin(), () -> {
                 if (!player.isOnline()) {
                     plugin.clearHeartStatus(player.getUniqueId());
@@ -206,7 +232,11 @@ public class PlayerListener implements Listener {
         if (combatTagService.isInCombat(player.getUniqueId())
                 && plugin.isGlobalLifestealEnabled()
                 && plugin.isLifestealEnabledInWorld(player.getWorld().getName())) {
-            combatTagService.handleCombatLogout(player);
+            final UUID opponent = combatTagService.getOpponent(player.getUniqueId());
+            final OptionalDouble taken = combatTagService.handleCombatLogout(player);
+            if (opponent != null && taken != null && taken.isPresent()) {
+                playerDeathService.rewardCombatLogout(player, Bukkit.getPlayer(opponent), taken.getAsDouble());
+            }
         }
 
         final LifestealManager manager = plugin.getLifestealManager();
@@ -223,6 +253,7 @@ public class PlayerListener implements Listener {
 
         plugin.clearHeartStatus(player.getUniqueId());
         combatTagService.clearPlayerState(player.getUniqueId());
+        killCreditService.forget(player.getUniqueId());
         final KillStreakManager killStreakManager = plugin.getKillStreakManager();
         if (killStreakManager != null) {
             killStreakManager.handleQuit(player);
@@ -236,7 +267,9 @@ public class PlayerListener implements Listener {
         }
         final Entity damager = event.getDamager();
         combatTagService.recordDamager(victim.getUniqueId(), damager);
-        combatTagService.tryTagPlayers(victim, AttackerResolver.resolve(damager));
+        final Player attacker = AttackerResolver.resolve(event);
+        combatTagService.tryTagPlayers(victim, attacker);
+        killCreditService.recordHit(victim, attacker);
     }
 
     @EventHandler
@@ -244,7 +277,9 @@ public class PlayerListener implements Listener {
         handlePlayerDeath(event.getEntity(), event.getEntity().getKiller());
     }
 
-    public void handlePlayerDeath(Player victim, Player killer) {
+    public void handlePlayerDeath(Player victim, Player serverKiller) {
+        final Player killer = killCreditService.resolveKiller(victim, serverKiller);
+        killCreditService.forget(victim.getUniqueId());
         final boolean mobDeath = combatTagService.isMobDeath(victim.getUniqueId());
         combatTagService.clearPlayerState(victim.getUniqueId());
         if (killer != null) {

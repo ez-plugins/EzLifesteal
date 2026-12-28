@@ -10,7 +10,9 @@ import com.skyblockexp.ezlifesteal.command.subcommand.GiveheartSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.HeartsSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.HelpSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.HologramSubcommand;
+import com.skyblockexp.ezlifesteal.command.subcommand.ImportSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.PresetSubcommand;
+import com.skyblockexp.ezlifesteal.command.subcommand.SetupSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.ProtectionSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.ReloadSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.RemoveSubcommand;
@@ -233,6 +235,8 @@ public class LifestealCommand implements org.bukkit.command.CommandExecutor {
         registry.register("withdraw", new WithdrawSubcommand(),
                 requirement(true, "lifesteal.withdraw", "lifesteal.admin"));
         registry.register("reload", new ReloadSubcommand(), requirement(false, "lifesteal.reload", "lifesteal.admin"));
+        registry.register("import", new ImportSubcommand(), requirement(false, "lifesteal.import", "lifesteal.admin"));
+        registry.register("setup", new SetupSubcommand(), requirement(true, "lifesteal.setup", "lifesteal.admin"));
         registry.register("preset", new PresetSubcommand(), requirement(false, "lifesteal.preset", "lifesteal.admin"));
         registry.register("hologram", new HologramSubcommand(),
                 requirement(false, "lifesteal.hologram", "lifesteal.admin"));
@@ -295,6 +299,8 @@ public class LifestealCommand implements org.bukkit.command.CommandExecutor {
             Map.entry("withdraw",
                     new SubcommandRequirement(true, List.of("lifesteal.withdraw", "lifesteal.admin"), null)),
             Map.entry("reload", new SubcommandRequirement(false, List.of("lifesteal.reload", "lifesteal.admin"), null)),
+            Map.entry("import", new SubcommandRequirement(false, List.of("lifesteal.import", "lifesteal.admin"), null)),
+            Map.entry("setup", new SubcommandRequirement(true, List.of("lifesteal.setup", "lifesteal.admin"), null)),
             Map.entry("preset", new SubcommandRequirement(false, List.of("lifesteal.preset", "lifesteal.admin"), null)),
             Map.entry("hologram",
                     new SubcommandRequirement(false, List.of("lifesteal.hologram", "lifesteal.admin"), null)),

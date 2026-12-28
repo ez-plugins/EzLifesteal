@@ -189,6 +189,51 @@ combat-logout-protection:
 
 ---
 
+## Timed eliminations
+
+### `elimination.duration`
+
+- Type: duration (`30m`, `24h`, `7d`, `1d12h`)
+- Default: `0` (banned until revived)
+- How long the zero-heart ban lasts when `ban-when-zero-hearts` is on. Use `%duration%` in the ban and kick messages.
+
+### `elimination.hearts-after-expiry`
+
+- Type: number
+- Default: `0` (the starting hearts)
+
+---
+
+## PvP rules
+
+Set a value to `false` to switch the mechanic off in lifesteal worlds. All default to `true`.
+
+| Key | When `false` |
+| --- | --- |
+| `pvp-rules.crystal-damage` | End crystal explosions do not damage players |
+| `pvp-rules.anchor-and-bed-damage` | Exploding respawn anchors and beds do not damage players |
+| `pvp-rules.totems` | Totems of undying do not save players |
+
+`combat-logout-protection.reward-attacker` (default `true`) gives the heart of a combat logger to the player they
+were fighting.
+
+---
+
+## Kill credit
+
+### `kill-credit.window-seconds`
+
+- Type: number
+- Default: `15.0`
+- A death within this many seconds of being hit by another player counts as that player's kill, even when the final blow was a fall, lava, fire or a bed or respawn anchor explosion. The attacker must still be online. `0` turns this off, leaving the server's own kill attribution.
+
+```yaml
+kill-credit:
+  window-seconds: 15.0
+```
+
+---
+
 ## Heart Consumption Effects
 
 Visual effects played when a player uses (right-clicks) a heart voucher item.

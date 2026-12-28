@@ -81,6 +81,12 @@ permissions:
   lifesteal.preset:
     description: Apply gameplay presets with /lifesteal preset
     default: false
+  lifesteal.import:
+    description: Import player data with /lifesteal import
+    default: false
+  lifesteal.setup:
+    description: Change settings with /lifesteal setup
+    default: false
   lifesteal.alert:
     description: Receive smurf farming alerts
     default: false
@@ -147,6 +153,8 @@ permissions:
       lifesteal.admin.banlist: true
       lifesteal.reload: true
       lifesteal.preset: true
+      lifesteal.setup: true
+      lifesteal.import: true
       lifesteal.bloodmoon.manage: true
       lifesteal.teambank.admin: true
       lifesteal.test: true

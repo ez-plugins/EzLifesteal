@@ -1,15 +1,15 @@
 ---
-title: Home
+title: Minecraft Lifesteal Plugin
 nav_order: 1
-description: "EzLifesteal — heart-based lifesteal plugin for Minecraft servers"
+description: "EzLifesteal is a free Minecraft Lifesteal SMP plugin for Paper, Purpur and Folia with heart items, revive beacons, a shop and events."
 permalink: /
 ---
 
 # EzLifesteal
 {: .no_toc }
 
-EzLifesteal is a **heart-based lifesteal plugin** for Paper / Bukkit-compatible
-Minecraft servers. Players gain or lose hearts when they kill or are killed by other
+EzLifesteal is a free, open-source **Minecraft Lifesteal plugin** for Paper, Purpur
+and Folia servers. [Download it on Modrinth](https://modrinth.com/plugin/ezlifesteal). Players gain or lose hearts when they kill or are killed by other
 players. The plugin supports YAML and MySQL persistence, a configurable heart shop,
 kill streaks, smurf detection, and optional EzSeasons integration for seasonal resets.
 

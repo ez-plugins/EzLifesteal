@@ -5,6 +5,7 @@ import com.skyblockexp.ezlifesteal.model.LifestealProfile;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.ChatColor;
@@ -23,6 +24,9 @@ public class CombatTagService {
     private final Map<UUID, Long> combatTags = new ConcurrentHashMap<>();
 
     private final Map<UUID, Entity> lastDamagers = new ConcurrentHashMap<>();
+
+    /** Who each combat-tagged player was last fighting. */
+    private final Map<UUID, UUID> opponents = new ConcurrentHashMap<>();
 
 
     private String banMessage;
@@ -75,6 +79,8 @@ public class CombatTagService {
         final long expiry = System.currentTimeMillis() + combatLogoutTagDurationMillis;
         combatTags.put(victim.getUniqueId(), expiry);
         combatTags.put(attacker.getUniqueId(), expiry);
+        opponents.put(victim.getUniqueId(), attacker.getUniqueId());
+        opponents.put(attacker.getUniqueId(), victim.getUniqueId());
     }
 
     public boolean isInCombat(UUID uniqueId) {
@@ -94,6 +100,12 @@ public class CombatTagService {
             return;
         }
         combatTags.remove(uniqueId);
+        opponents.remove(uniqueId);
+    }
+
+    /** The other side of the player's current fight, or {@code null}. */
+    public UUID getOpponent(UUID uniqueId) {
+        return opponents.get(uniqueId);
     }
 
     public void clearPlayerState(UUID uniqueId) {
@@ -120,12 +132,13 @@ public class CombatTagService {
         return lastDamagers;
     }
 
-    public void handleCombatLogout(Player player) {
+    /** Applies the logout penalty and returns the hearts taken, or empty when nothing happened. */
+    public OptionalDouble handleCombatLogout(Player player) {
         final LifestealManager manager = plugin.getLifestealManager();
         final var optionalProfile = manager.getLoadedProfile(player.getUniqueId());
         if (optionalProfile.isEmpty()) {
             clearCombatTag(player.getUniqueId());
-            return;
+            return OptionalDouble.empty();
         }
 
         final LifestealProfile profile = optionalProfile.get();
@@ -187,6 +200,7 @@ public class CombatTagService {
         }
         plugin.requestTopHologramUpdate();
         clearCombatTag(player.getUniqueId());
+        return heartsLost > 0.0 || reachedZeroHearts ? OptionalDouble.of(heartsLost) : OptionalDouble.empty();
     }
 
     private String formatTemplate(String template, Player victim, Player killer, double remainingHearts) {
