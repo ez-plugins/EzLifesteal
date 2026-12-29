@@ -14,25 +14,26 @@ EzLifesteal is a free, open-source **Minecraft Lifesteal plugin** for Paper, Pur
 ## Quick links
 
 - **Download on Modrinth:** https://modrinth.com/plugin/ezlifesteal
-- **Commands reference:** [docs/commands.md](docs/commands.md)
-- **Permissions reference:** [docs/permissions.md](docs/permissions.md)
-- **Full configuration guide:** [docs/configuration.md](docs/configuration.md)
-- **Developer guide:** [docs/developer-guide.md](docs/developer-guide.md)
+- **Documentation:** [Read online](https://ez-plugins.github.io/EzLifesteal/)
+- **Commands reference:** [Read online](https://ez-plugins.github.io/EzLifesteal/commands.html)
+- **Permissions reference:** [Read online](https://ez-plugins.github.io/EzLifesteal/permissions.html)
+- **Full configuration guide:** [Read online](https://ez-plugins.github.io/EzLifesteal/configuration.html)
+- **Developer guide:** [Read online](https://ez-plugins.github.io/EzLifesteal/developer-guide.html)
 - **Configuration by file:**
-  - [config/lifesteal.md](docs/config/lifesteal.md)
-  - [config/hearts.md](docs/config/hearts.md)
-  - [config/shop.md](docs/config/shop.md)
-  - [config/features.md](docs/config/features.md)
-  - [config/storage.md](docs/config/storage.md)
-  - [config/killstreaks.md](docs/config/killstreaks.md)
-  - [config/admin.md](docs/config/admin.md)
-  - [config/smurf.md](docs/config/smurf.md)
+  - [Lifesteal](https://ez-plugins.github.io/EzLifesteal/config/lifesteal.html)
+  - [Hearts](https://ez-plugins.github.io/EzLifesteal/config/hearts.html)
+  - [Shop](https://ez-plugins.github.io/EzLifesteal/config/shop.html)
+  - [Features](https://ez-plugins.github.io/EzLifesteal/config/features.html)
+  - [Storage](https://ez-plugins.github.io/EzLifesteal/config/storage.html)
+  - [Killstreaks](https://ez-plugins.github.io/EzLifesteal/config/killstreaks.html)
+  - [Admin](https://ez-plugins.github.io/EzLifesteal/config/admin.html)
+  - [Smurf](https://ez-plugins.github.io/EzLifesteal/config/smurf.html)
 
 ## Presets
 
 Change the main settings in a menu with `/lifesteal setup`. Switch rules in game: `/lifesteal preset casual` previews the change and `/lifesteal preset casual confirm` applies
 it. The presets are `lifesteal` (default, with elimination), `casual` (no elimination) and `hardcore`. See the
-[preset guide](docs/presets.md).
+[preset guide](https://ez-plugins.github.io/EzLifesteal/presets.html).
 
 ## Why server owners choose EzLifesteal
 
@@ -51,7 +52,7 @@ it. The presets are `lifesteal` (default, with elimination), `casual` (no elimin
 - Killstreak reward pipeline.
 - Player/mob listener hooks for custom reward flows.
 - Top hologram and overlay support.
-- Newcomer protection, heart bounties and Blood Moon events ([guide](docs/features/growth-features.md)).
+- Newcomer protection, heart bounties and Blood Moon events ([guide](https://ez-plugins.github.io/EzLifesteal/features/growth-features.html)).
 - Revive beacon system for banned player revives.
 - Beacon spawn subsystem: auto-places BEACON blocks in the world on a schedule or on demand.
 
