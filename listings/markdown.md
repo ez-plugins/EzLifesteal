@@ -1,4 +1,4 @@
-**Current release (1.5.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Older Minecraft versions listed on this project belong to old releases.
+**Current release (1.6.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Older Minecraft versions listed on this project belong to old releases.
 
 **EzLifesteal is a free, open-source Minecraft Lifesteal plugin** for Paper, Purpur and Folia servers. Kill a player and you take their heart; die and you lose one; run out and you are eliminated until a teammate revives you. Players need no client mods.
 
@@ -43,7 +43,7 @@ Combat logout protection uses a configurable tag window. Kill streak milestones 
 
 ![Heart shop with price tooltip](https://raw.githubusercontent.com/ez-plugins/EzLifesteal/30af5eaf969c4e7b684bb1b24ffb05ab7bce27f2/listings/images/heart-shop.jpg)
 
-Define custom heart tiers in hearts.yml and configure shop icons, quantities, prices and lore in shop.yml. Players can trade or consume vouchers, transfer hearts and withdraw heart items. Shop purchases require Vault and an economy provider.
+Define custom heart tiers in hearts.yml and configure shop icons, quantities, prices and lore in shop.yml. Players can trade or consume vouchers, withdraw heart items and, if you enable it, transfer hearts. Shop purchases require Vault and an economy provider.
 
 ![Heart voucher tooltip](https://raw.githubusercontent.com/ez-plugins/EzLifesteal/30af5eaf969c4e7b684bb1b24ffb05ab7bce27f2/listings/images/heart-voucher.jpg)
 
