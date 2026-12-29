@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
 import com.skyblockexp.ezlifesteal.EzLifestealPlugin;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.gui.ShopGuiManager;
@@ -18,6 +19,11 @@ public class ShopSubcommand implements Subcommand {
         }
         final PluginAccessor plugin = context.getPluginAccessorPublic();
         if (plugin != null && plugin.getPlugin() instanceof EzLifestealPlugin ez) {
+            if (ez.getEconomy().isEmpty()) {
+                Messages.send(plugin.getMessageService(), player, "shop-no-economy", java.util.Map.of(),
+                        "The shop needs Vault and an economy plugin, which this server does not have.");
+                return true;
+            }
             ShopGuiManager.openShop(ez, player);
             return true;
         }

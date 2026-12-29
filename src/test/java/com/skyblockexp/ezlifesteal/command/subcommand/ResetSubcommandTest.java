@@ -78,6 +78,7 @@ class ResetSubcommandTest {
         when(lookup.lookupUniqueId("target")).thenReturn(CompletableFuture.completedFuture(Optional.of(targetId)));
         when(manager.loadProfileAsync(targetId)).thenReturn(CompletableFuture.completedFuture(profile));
         when(offline.isOnline()).thenReturn(false);
+        when(offline.hasPlayedBefore()).thenReturn(true);
 
         try (MockedStatic<Bukkit> mocked = mockStatic(Bukkit.class)) {
             mocked.when(() -> Bukkit.getOfflinePlayer(targetId)).thenReturn(offline);

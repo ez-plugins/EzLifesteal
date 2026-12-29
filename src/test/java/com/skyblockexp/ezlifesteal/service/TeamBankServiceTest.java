@@ -572,4 +572,21 @@ class TeamBankServiceTest {
             saveProfile(profile);
         }
     }
+
+    /** Regression: the player was clamped at the floor while the bank received the full amount. */
+    @Test
+    void depositThatWouldGoBelowMinimumHeartsIsRejected() {
+        InMemoryTeamBankRepository bankRepository = new InMemoryTeamBankRepository();
+        InMemoryProfileRepository profileRepository = new InMemoryProfileRepository();
+        UUID playerId = UUID.randomUUID();
+        UUID teamId = UUID.randomUUID();
+        profileRepository.save(new LifestealProfile(playerId, 1.0D));
+
+        TeamBankService service = createService(profileRepository, bankRepository, playerId, teamId, "Alpha", true, 100.0D);
+        TeamBankService.Result result = service.deposit(player(playerId), 1.0D).join();
+
+        assertEquals(TeamBankService.Status.INSUFFICIENT_PLAYER_HEARTS, result.status());
+        assertEquals(1.0D, result.playerHearts());
+        assertEquals(0.0D, result.bankHearts());
+    }
 }

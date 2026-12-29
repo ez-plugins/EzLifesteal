@@ -74,6 +74,21 @@ class LifestealCommandBranchesTest {
         UUID targetUuid = UUID.randomUUID();
         when(pls.lookupUniqueId("targetName")).thenReturn(CompletableFuture.completedFuture(Optional.of(targetUuid)));
 
+        final com.skyblockexp.ezlifesteal.config.LifestealConfigAdapter transferConfig =
+                mock(com.skyblockexp.ezlifesteal.config.LifestealConfigAdapter.class);
+        when(transferConfig.getBoolean("transfer.enabled", false)).thenReturn(true);
+        when(plugin.getLifestealConfigAdapter()).thenReturn(transferConfig);
+        when(plugin.isGlobalLifestealEnabled()).thenReturn(true);
+        when(plugin.isLifestealEnabledInWorld("world")).thenReturn(true);
+        org.bukkit.World world = mock(org.bukkit.World.class);
+        when(world.getName()).thenReturn("world");
+        when(sender.getWorld()).thenReturn(world);
+        when(sender.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE)).thenReturn(1_000_000);
+        Player target = mock(Player.class);
+        when(target.getUniqueId()).thenReturn(targetUuid);
+        when(target.getName()).thenReturn("targetName");
+        when(target.getWorld()).thenReturn(world);
+
         LifestealProfile senderProfile = new LifestealProfile(senderUuid, 1.0);
         LifestealProfile targetProfile = new LifestealProfile(targetUuid, 0.0);
         when(manager.getLoadedProfile(senderUuid)).thenReturn(Optional.of(senderProfile));
@@ -97,6 +112,7 @@ class LifestealCommandBranchesTest {
                         return task;
                     });
 
+            bukkit.when(() -> org.bukkit.Bukkit.getPlayerExact("targetName")).thenReturn(target);
             LifestealCommand cmd = new LifestealCommand(plugin);
 
             cmd.onCommand(sender, mock(Command.class), "lifesteal", new String[]{"transfer", "targetName", "2.0"});

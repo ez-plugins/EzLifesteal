@@ -100,8 +100,14 @@ class LifestealTabCompleterTest {
                 completer.onTabComplete(mock(CommandSender.class), mock(Command.class), "lifesteal", new String[]{"top",
                     ""})
         );
+        final CommandSender beaconAdmin = mock(CommandSender.class);
+        org.mockito.Mockito.when(beaconAdmin.hasPermission("lifesteal.beacon.manage")).thenReturn(true);
         assertEquals(
                 List.of("add"),
+                completer.onTabComplete(beaconAdmin, mock(Command.class), "lifesteal", new String[]{"beacon", "a"})
+        );
+        assertEquals(
+                List.of(),
                 completer.onTabComplete(mock(CommandSender.class), mock(Command.class), "lifesteal",
                         new String[]{"beacon", "a"})
         );

@@ -17,7 +17,13 @@ public class HeartWithdrawService {
     private static final String DEFAULT_WITHDRAW_HEART_ID = "basic";
 
     public WithdrawResult withdraw(Player player, LifestealManager manager, HeartRegistry heartRegistry) {
-        if (player == null || manager == null || heartRegistry == null) {
+        return withdraw(player, manager, heartRegistry, 1);
+    }
+
+    /** Turns {@code count} vouchers' worth of hearts into items, or nothing when the player cannot afford all. */
+    public WithdrawResult withdraw(Player player, LifestealManager manager, HeartRegistry heartRegistry,
+            int count) {
+        if (player == null || manager == null || heartRegistry == null || count <= 0) {
             return WithdrawResult.unavailable();
         }
 
@@ -32,7 +38,7 @@ public class HeartWithdrawService {
         }
 
         final LifestealProfile profile = profileOptional.get();
-        final double withdrawAmount = withdrawHeart.getHearts();
+        final double withdrawAmount = withdrawHeart.getHearts() * count;
         final double minHearts = manager.getMinHearts();
         if ((profile.getHearts() - withdrawAmount) < minHearts) {
             return WithdrawResult.insufficient();
@@ -42,13 +48,23 @@ public class HeartWithdrawService {
         manager.saveProfileAsync(profile);
         manager.applyHearts(player, profile);
 
-        final ItemStack voucher = withdrawHeart.createItemStack();
-        final Map<Integer, ItemStack> leftovers = player.getInventory().addItem(voucher);
-        if (!leftovers.isEmpty()) {
-            AdapterSupport.dropItemLeftoversAtPlayer(manager.getPlugin(), player, leftovers);
-        }
+        giveVouchers(player, manager, withdrawHeart, count);
 
         return WithdrawResult.success(withdrawHeart.getId(), profile.getHearts());
+    }
+
+    private void giveVouchers(Player player, LifestealManager manager, Heart heart, int count) {
+        int remaining = count;
+        while (remaining > 0) {
+            final ItemStack voucher = heart.createItemStack();
+            final int size = Math.min(remaining, Math.max(1, voucher.getMaxStackSize()));
+            voucher.setAmount(size);
+            final Map<Integer, ItemStack> leftovers = player.getInventory().addItem(voucher);
+            if (!leftovers.isEmpty()) {
+                AdapterSupport.dropItemLeftoversAtPlayer(manager.getPlugin(), player, leftovers);
+            }
+            remaining -= size;
+        }
     }
 
     private Heart resolveWithdrawHeart(HeartRegistry heartRegistry) {

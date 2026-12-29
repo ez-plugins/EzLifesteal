@@ -164,7 +164,8 @@ revive-beacon:
 
     # Recurring schedule that auto-spawns a new random beacon.
     schedule:
-      enabled: true
+      # Off by default: beacons would otherwise appear at random places in the world on their own.
+      enabled: false
       interval-minutes: 5
 
     # How long a beacon stays AVAILABLE before it is automatically removed.

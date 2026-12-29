@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.service;
 
+import java.util.concurrent.Executor;
 import com.skyblockexp.ezlifesteal.config.EliminationSettings;
 import com.skyblockexp.ezlifesteal.config.MessageService;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
@@ -42,12 +43,12 @@ public class BanEnforcementService {
                     expiry,
                     true
             );
-            try {
-                banRepository.saveBan(record);
+            final Executor executor = plugin.getStorageExecutor();
+            if (executor == null) {
+                persist(banRepository, record);
             }
-            catch (StorageException exception) {
-                plugin.getLogger().warning("Failed to persist ban record for "
-                        + player.getUniqueId() + ": " + exception.getMessage());
+            else {
+                executor.execute(() -> persist(banRepository, record));
             }
         }
 
@@ -58,6 +59,16 @@ public class BanEnforcementService {
                 player.kickPlayer(kickMessage);
             }
         });
+    }
+
+    private void persist(BanRepository repository, BanRecord record) {
+        try {
+            repository.saveBan(record);
+        }
+        catch (StorageException exception) {
+            plugin.getLogger().warning("Failed to persist ban record for "
+                    + record.getUniqueId() + ": " + exception.getMessage());
+        }
     }
 
     /** Tells a timed-out player when to come back, unless the configured message already does. */

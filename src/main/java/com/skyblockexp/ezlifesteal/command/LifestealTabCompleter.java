@@ -65,7 +65,9 @@ public class LifestealTabCompleter implements TabCompleter {
                     return filter(List.of("place", "remove"), prefix);
                 }
                 case "beacon": {
-                    return filter(List.of("add", "remove", "list", "clear", "spawn", "despawn", "spawns"), prefix);
+                    return sender.hasPermission("lifesteal.beacon.manage") || sender.hasPermission("lifesteal.admin")
+                            ? filter(List.of("add", "remove", "list", "clear", "spawn", "despawn", "spawns"), prefix)
+                            : Collections.emptyList();
                 }
                 case "bloodmoon":
                 case "bm": {
@@ -96,6 +98,11 @@ public class LifestealTabCompleter implements TabCompleter {
 
         if ((sub.equals("preset") || sub.equals("import")) && args.length == 3) {
             return filter(List.of("confirm"), args[2] == null ? "" : args[2]);
+        }
+
+        if (sub.equals("beacon") && !sender.hasPermission("lifesteal.beacon.manage")
+                && !sender.hasPermission("lifesteal.admin")) {
+            return Collections.emptyList();
         }
 
         // beacon: third arg is world (spawn) or short-id / "all" (despawn)

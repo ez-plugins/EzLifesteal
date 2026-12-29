@@ -1,5 +1,7 @@
 package com.skyblockexp.ezlifesteal.storage.yaml;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
 import com.skyblockexp.ezlifesteal.model.LifestealProfile;
 import com.skyblockexp.ezlifesteal.service.HeartValueSanitizer;
 import com.skyblockexp.ezlifesteal.storage.StorageException;
@@ -30,6 +32,11 @@ public class YamlProfileRepository implements ProfileRepository {
 
     private static final String BACKEND = "yaml";
 
+
+    private record RankedEntry(UUID uniqueId, double hearts, long modified, long length) {
+    }
+
+    private final Map<String, RankedEntry> leaderboardCache = new ConcurrentHashMap<>();
 
     private final File directory;
 
@@ -110,24 +117,32 @@ public class YamlProfileRepository implements ProfileRepository {
         }
         final List<LifestealProfile> profiles = new ArrayList<>();
         for (File file : files) {
-            final String fileName = file.getName();
-            final String identifier = fileName.substring(0, fileName.length() - 4);
-            try {
-                final UUID uniqueId = UUID.fromString(identifier);
-                final YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
-                if (!configuration.contains("hearts")) {
-                    continue;
-                }
-                final double rawHearts = configuration.getDouble("hearts");
-                final double sanitizedHearts = sanitizeHearts(uniqueId, rawHearts);
-                profiles.add(new LifestealProfile(uniqueId, sanitizedHearts));
-            }
-            catch (IllegalArgumentException ignored) {
-                // Ignore files that are not named with a UUID
-            }
+            readRankedProfile(file).ifPresent(profiles::add);
         }
         profiles.sort(Comparator.comparingDouble(LifestealProfile::getHearts).reversed());
         return profiles.size() > limit ? new ArrayList<>(profiles.subList(0, limit)) : profiles;
+    }
+
+    /** Parses a file again only when it has changed, so leaderboard refreshes stay cheap. */
+    private Optional<LifestealProfile> readRankedProfile(File file) {
+        final long modified = file.lastModified();
+        final long length = file.length();
+        final RankedEntry cached = leaderboardCache.get(file.getName());
+        if (cached != null && cached.modified() == modified && cached.length() == length) {
+            return Optional.of(new LifestealProfile(cached.uniqueId(), cached.hearts()));
+        }
+        final String fileName = file.getName();
+        final UUID uniqueId;
+        try {
+            uniqueId = UUID.fromString(fileName.substring(0, fileName.length() - 4));
+        }
+        catch (IllegalArgumentException ignored) {
+            return Optional.empty();
+        }
+        final Optional<LifestealProfile> profile = loadProfile(uniqueId);
+        profile.ifPresent(loaded -> leaderboardCache.put(fileName,
+                new RankedEntry(uniqueId, loaded.getHearts(), modified, length)));
+        return profile;
     }
 
     @Override
@@ -191,6 +206,7 @@ public class YamlProfileRepository implements ProfileRepository {
 
     private void writeYamlAtomically(File targetFile, YamlConfiguration configuration, String errorMessage)
             throws StorageException {
+        leaderboardCache.remove(targetFile.getName());
         final Path targetPath = targetFile.toPath();
         final Path temporaryPath = targetPath.resolveSibling(targetFile.getName() + ".tmp");
         try {

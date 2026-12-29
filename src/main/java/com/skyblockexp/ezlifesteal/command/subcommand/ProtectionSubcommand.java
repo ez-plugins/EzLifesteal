@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.config.MessageService;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
@@ -25,12 +26,18 @@ public class ProtectionSubcommand implements Subcommand {
             messages.sendMessage(sender, "protection-none");
             return true;
         }
+        final String action = args.length > 1 ? args[1] : "";
+        final boolean end = "off".equalsIgnoreCase(action) || "end".equalsIgnoreCase(action);
+        if (!action.isEmpty() && !end) {
+            Messages.usage(messages, sender, "/" + label + " protection [off]");
+            return true;
+        }
         final long remaining = protection.remainingSeconds(player);
         if (remaining <= 0) {
             messages.sendMessage(player, "protection-none");
             return true;
         }
-        if (args.length > 1 && "off".equalsIgnoreCase(args[1])) {
+        if (end) {
             if (!protection.getSettings().allowOptOut()) {
                 messages.sendMessage(player, "protection-opt-out-disabled");
                 return true;

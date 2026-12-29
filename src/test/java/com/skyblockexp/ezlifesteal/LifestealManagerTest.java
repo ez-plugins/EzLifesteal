@@ -167,7 +167,11 @@ class LifestealManagerTest {
             CountDownLatch loadInvoked = new CountDownLatch(1);
             CountDownLatch allowLoadToContinue = new CountDownLatch(1);
 
+            final java.util.concurrent.atomic.AtomicInteger loads = new java.util.concurrent.atomic.AtomicInteger();
             when(profileRepository.loadProfile(uniqueId)).thenAnswer(invocation -> {
+                if (loads.incrementAndGet() > 1) {
+                    return Optional.of(new LifestealProfile(uniqueId, storedHearts));
+                }
                 loadInvoked.countDown();
                 try {
                     if (!allowLoadToContinue.await(1, TimeUnit.SECONDS)) {
@@ -204,7 +208,7 @@ class LifestealManagerTest {
             LifestealProfile loadedProfile = future.get(1, TimeUnit.SECONDS);
 
             assertSame(inMemoryProfile, loadedProfile, "Loaded profile should be the cached instance");
-            assertEquals(defaultHearts + heartsGainedFromKill, loadedProfile.getHearts(), 0.0001,
+            assertEquals(storedHearts + heartsGainedFromKill, loadedProfile.getHearts(), 0.0001,
                     "Dirty cached hearts should be retained after load");
             assertTrue(loadedProfile.isDirty(), "Profile should remain dirty after retaining cached hearts");
         }

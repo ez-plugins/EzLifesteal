@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.hologram;
 
+import com.skyblockexp.ezlifesteal.util.PlayerNames;
 import com.skyblockexp.ezlifesteal.EzLifestealPlugin;
 import com.skyblockexp.ezlifesteal.compat.AdapterSupport;
 import com.skyblockexp.ezlifesteal.config.MessageService;
@@ -13,7 +14,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -237,7 +237,10 @@ public class TopHologramManager {
             if (!hasHologram()) {
                 return;
             }
+            // Lines are never written to disk, so one that was unloaded with its chunk is gone for good.
+            armorStands.removeIf(stand -> stand == null || stand.isDead());
             ensureArmorStandCount(lines.size());
+            removeStaleLines(currentBaseLocation, lines.size());
             for (int i = 0; i < lines.size(); i++) {
                 final ArmorStand stand = armorStands.get(i);
                 final String line = lines.get(i);
@@ -274,6 +277,21 @@ public class TopHologramManager {
         }
     }
 
+    /** Removes tagged lines left in the world by an earlier run or a removal that missed an unloaded chunk. */
+    private void removeStaleLines(Location base, int lineCount) {
+        final World world = base.getWorld();
+        if (world == null || hologramLineKey == null) {
+            return;
+        }
+        final double height = lineCount * LINE_SPACING + 1.0D;
+        for (Entity entity : world.getNearbyEntities(base, 0.5D, height, 0.5D)) {
+            if (entity instanceof ArmorStand stand && !armorStands.contains(stand)
+                    && stand.getPersistentDataContainer().has(hologramLineKey, PersistentDataType.BYTE)) {
+                stand.remove();
+            }
+        }
+    }
+
     private ArmorStand spawnArmorStand(Location location) {
         final World world = location.getWorld();
         if (world == null) {
@@ -284,7 +302,7 @@ public class TopHologramManager {
         stand.setInvisible(true);
         stand.setGravity(false);
         stand.setSmall(true);
-        stand.setPersistent(true);
+        stand.setPersistent(false);
         stand.setSilent(true);
         stand.setCanPickupItems(false);
         stand.setRemoveWhenFarAway(false);
@@ -382,7 +400,7 @@ public class TopHologramManager {
         if (online != null) {
             return online.getName();
         }
-        return Objects.requireNonNullElse(Bukkit.getOfflinePlayer(uniqueId).getName(), uniqueId.toString());
+        return PlayerNames.of(uniqueId);
     }
 
     private String format(double value) {

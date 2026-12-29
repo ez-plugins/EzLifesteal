@@ -14,6 +14,7 @@ import org.bukkit.command.CommandSender;
  * {@code /lifesteal bloodmoon [top | start [minutes] | stop]}.
  */
 public class BloodMoonSubcommand implements Subcommand {
+    private static final int MAX_MINUTES = 24 * 60;
     private static final String MANAGE_PERMISSION = "lifesteal.bloodmoon.manage";
 
     @Override
@@ -62,6 +63,10 @@ public class BloodMoonSubcommand implements Subcommand {
         }
         if (minutes <= 0) {
             messages.sendMessage(sender, "modify-invalid-amount");
+            return;
+        }
+        if (minutes > MAX_MINUTES) {
+            messages.sendMessage(sender, "bloodmoon-too-long", Map.of("max", Integer.toString(MAX_MINUTES)));
             return;
         }
         if (!events.start(minutes)) {

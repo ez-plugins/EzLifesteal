@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import java.util.Locale;
@@ -16,7 +17,8 @@ public class TestSubcommand implements Subcommand {
             return true;
         }
         if (args.length < 2) {
-            sender.sendMessage("Usage: /" + label + " test <kill|death> ...");
+            Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " test <kill|death> ...");
             return true;
         }
         final String action = args[1].toLowerCase(Locale.ROOT);
@@ -24,7 +26,8 @@ public class TestSubcommand implements Subcommand {
         switch (action) {
             case "kill":
                 if (args.length < 3) {
-                    sender.sendMessage("Usage: /" + label + " test kill <killer> [victim]");
+                    Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " test kill <killer> [victim]");
                     return true;
                 }
                 final Player killer = Bukkit.getPlayer(args[2]);
@@ -64,7 +67,8 @@ public class TestSubcommand implements Subcommand {
                 return true;
             case "death":
                 if (args.length < 3) {
-                    sender.sendMessage("Usage: /" + label + " test death <victim> [killer]");
+                    Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " test death <victim> [killer]");
                     return true;
                 }
                 final Player testVictim = Bukkit.getPlayer(args[2]);
@@ -100,7 +104,8 @@ public class TestSubcommand implements Subcommand {
                 sender.sendMessage("Simulated death for " + testVictim.getName());
                 return true;
             default:
-                sender.sendMessage("Usage: /" + label + " test <kill|death> ...");
+                Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " test <kill|death> ...");
                 return true;
         }
     }

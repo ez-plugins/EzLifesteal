@@ -121,8 +121,27 @@ public class LifestealManager {
         return Optional.ofNullable(profiles.get(uniqueId));
     }
 
+    /**
+     * Returns the cached profile. A miss reads storage on the calling thread, which only happens when the
+     * join-time load has not finished or failed; a default profile would overwrite the stored hearts on save.
+     *
+     * @throws IllegalStateException when storage cannot be read, so that nothing is saved over it
+     */
     public LifestealProfile getOrCreateProfile(UUID uniqueId) {
-        return profiles.computeIfAbsent(uniqueId, id -> new LifestealProfile(id, defaultHearts));
+        return profiles.computeIfAbsent(uniqueId, this::readProfile);
+    }
+
+    private LifestealProfile readProfile(UUID uniqueId) {
+        try {
+            final Optional<LifestealProfile> stored = profileRepository == null
+                    ? Optional.empty() : profileRepository.loadProfile(uniqueId);
+            final double hearts = stored == null || stored.isEmpty() ? defaultHearts : HeartValueSanitizer
+                    .sanitize(stored.get().getHearts(), minHearts, defaultHearts, maxHearts);
+            return new LifestealProfile(uniqueId, hearts);
+        }
+        catch (StorageException exception) {
+            throw new IllegalStateException("Cannot read the stored hearts of " + uniqueId, exception);
+        }
     }
 
     /** Retains online profiles across a configuration reload and applies the new bounds. */
@@ -227,6 +246,11 @@ public class LifestealManager {
         catch (StorageException exception) {
             plugin.getLogger().severe("Failed to save profiles: " + exception.getMessage());
         }
+    }
+
+    /** Drops a profile that has nothing left to write. */
+    public void unloadIfClean(UUID uniqueId) {
+        profiles.computeIfPresent(uniqueId, (id, profile) -> profile.isDirty() ? profile : null);
     }
 
     public void unload(UUID uniqueId) {

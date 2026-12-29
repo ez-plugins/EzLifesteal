@@ -136,7 +136,7 @@ public final class TeamBankService {
                 double bankAfter = bankBefore;
 
                 if (deposit) {
-                    if (playerBefore < amount) {
+                    if (playerBefore - amount < manager.getMinHearts()) {
                         return new Result(Status.INSUFFICIENT_PLAYER_HEARTS, playerBefore, bankBefore, team.teamName());
                     }
                     final double max = plugin.getTeamBankMaxHeartsForTeam(team.teamId());
@@ -144,7 +144,7 @@ public final class TeamBankService {
                     if (bankAfter > max) {
                         return new Result(Status.BANK_CAP_EXCEEDED, playerBefore, bankBefore, team.teamName());
                     }
-                    playerAfter = Math.max(manager.getMinHearts(), playerBefore - amount);
+                    playerAfter = playerBefore - amount;
                 }
                 else {
                     if (bankBefore < amount) {

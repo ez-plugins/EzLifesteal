@@ -1,9 +1,11 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.compat.AdapterSupport;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import com.skyblockexp.ezlifesteal.service.LifestealManager;
+import com.skyblockexp.ezlifesteal.service.LifestealUnbanService;
 import com.skyblockexp.ezlifesteal.storage.StorageException;
 import java.util.UUID;
 import org.bukkit.Bukkit;
@@ -20,7 +22,8 @@ public class ReviveSubcommand implements Subcommand {
             return true;
         }
         if (args.length < 2) {
-            sender.sendMessage("Usage: /" + label + " revive <player>");
+            Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " revive <player>");
             return true;
         }
         final PluginAccessor plugin = context.getPluginAccessorPublic();
@@ -36,14 +39,29 @@ public class ReviveSubcommand implements Subcommand {
                     }
                     final UUID uuid = optionalUuid.get();
                     final OfflinePlayer reviveTarget = Bukkit.getOfflinePlayer(uuid);
+                    if (!AdminTargets.isKnown(reviveTarget)) {
+                        context.sendPlayerNotFoundPublic(sender, lookupTarget);
+                        return;
+                    }
                     reviveManager.loadProfileAsync(uuid).whenComplete((profile, throwable) -> {
                         if (throwable != null) {
                             context.handleAsyncFailure(sender, throwable, "load profile for revive command");
                             return;
                         }
-                        profile.setHearts(reviveHearts);
-                        reviveManager.saveProfileAsync(profile);
                         final Runnable uiTask = () -> {
+                            final String resolvedName = context.resolvePlayerNamePublic(reviveTarget, lookupTarget);
+                            final LifestealUnbanService unbans = new LifestealUnbanService(plugin);
+                            if (!unbans.isEliminated(uuid, resolvedName, profile.getHearts(),
+                                    reviveManager.getMinHearts())) {
+                                Messages.send(plugin.getMessageService(), sender, "revive-not-eliminated",
+                                        java.util.Map.of("player", resolvedName),
+                                        resolvedName + " is not eliminated.");
+                                return;
+                            }
+                            final double restored = Math.max(reviveHearts, profile.getHearts());
+                            profile.setHearts(restored);
+                            AdminTargets.releaseIfOffline(reviveManager, reviveTarget, uuid,
+                                    reviveManager.saveProfileAsync(profile));
                             if (reviveTarget.isOnline()) {
                                 final Player online = reviveTarget.getPlayer();
                                 if (online != null) {
@@ -53,8 +71,8 @@ public class ReviveSubcommand implements Subcommand {
                                     });
                                 }
                             }
-                            final String resolvedName = context.resolvePlayerNamePublic(reviveTarget, lookupTarget);
-                            plugin.getBanAdapter().removeBan(reviveTarget.getUniqueId(), resolvedName);
+                            final boolean unbanned =
+                                    unbans.liftServerBan(reviveTarget.getUniqueId(), resolvedName);
                             if (plugin.getBanRepository() != null) {
                                 try {
                                     plugin.getBanRepository().removeBan(reviveTarget.getUniqueId());
@@ -66,8 +84,11 @@ public class ReviveSubcommand implements Subcommand {
                             }
                             plugin.getMessageService().sendMessage(sender, "revive-success", java.util.Map.of(
                                     "player", context.resolvePlayerNamePublic(reviveTarget, lookupTarget),
-                                    "hearts", context.formatPublic(reviveHearts)
+                                    "hearts", context.formatPublic(restored)
                             ));
+                            if (!unbanned) {
+                                unbans.notifyServerBanKept(sender, resolvedName);
+                            }
                             plugin.requestTopHologramUpdate();
                         };
                         context.getMainThreadExecutorPublic().execute(uiTask);

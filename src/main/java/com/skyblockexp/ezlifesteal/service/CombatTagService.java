@@ -200,7 +200,7 @@ public class CombatTagService {
         }
         plugin.requestTopHologramUpdate();
         clearCombatTag(player.getUniqueId());
-        return heartsLost > 0.0 || reachedZeroHearts ? OptionalDouble.of(heartsLost) : OptionalDouble.empty();
+        return heartsLost > 0.0 || shouldBan ? OptionalDouble.of(heartsLost) : OptionalDouble.empty();
     }
 
     private String formatTemplate(String template, Player victim, Player killer, double remainingHearts) {

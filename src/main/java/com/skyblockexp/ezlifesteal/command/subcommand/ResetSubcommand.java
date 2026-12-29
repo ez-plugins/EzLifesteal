@@ -1,5 +1,7 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
+import com.skyblockexp.ezlifesteal.compat.AdapterSupport;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import com.skyblockexp.ezlifesteal.service.LifestealManager;
@@ -18,7 +20,8 @@ public class ResetSubcommand implements Subcommand {
             return true;
         }
         if (args.length < 2) {
-            sender.sendMessage("Usage: /" + label + " reset <player>");
+            Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " reset <player>");
             return true;
         }
         final PluginAccessor plugin = context.getPluginAccessorPublic();
@@ -34,19 +37,26 @@ public class ResetSubcommand implements Subcommand {
                     }
                     final UUID uuid = optionalUuid.get();
                     final OfflinePlayer resetTarget = Bukkit.getOfflinePlayer(uuid);
+                    if (!AdminTargets.isKnown(resetTarget)) {
+                        context.sendPlayerNotFoundPublic(sender, lookupTarget);
+                        return;
+                    }
                     resetManager.loadProfileAsync(uuid).whenComplete((profile, throwable) -> {
                         if (throwable != null) {
                             context.handleAsyncFailure(sender, throwable, "load profile for reset command");
                             return;
                         }
                         profile.setHearts(resetHearts);
-                        resetManager.saveProfileAsync(profile);
+                        AdminTargets.releaseIfOffline(resetManager, resetTarget, uuid,
+                                resetManager.saveProfileAsync(profile));
                         final Runnable uiTask = () -> {
                             if (resetTarget.isOnline()) {
                                 final Player online = resetTarget.getPlayer();
                                 if (online != null) {
-                                    resetManager.applyHearts(online, profile);
-                                    plugin.sendHeartStatus(online, profile.getHearts());
+                                    AdapterSupport.runForPlayer(plugin.getPlugin(), online, () -> {
+                                        resetManager.applyHearts(online, profile);
+                                        plugin.sendHeartStatus(online, profile.getHearts());
+                                    });
                                 }
                             }
                             plugin.getMessageService().sendMessage(sender, "reset-hearts", java.util.Map.of(

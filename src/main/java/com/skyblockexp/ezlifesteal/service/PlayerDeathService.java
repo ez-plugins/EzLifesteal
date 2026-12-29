@@ -123,7 +123,10 @@ public class PlayerDeathService {
         }
 
         if (killer != null && !killer.getUniqueId().equals(victimId)) {
-            rewardKiller(victim, killer, manager, adminDetector, killStreakManager);
+            // A victim who was exempt or already at the floor gave nothing up, so there is no heart to hand over.
+            final boolean heartTaken = outcome.applyHeartLoss()
+                    && (outcome.heartDelta() < 0.0D || outcome.shouldBan());
+            rewardKiller(victim, killer, manager, adminDetector, killStreakManager, heartTaken);
             if (outcome.applyHeartLoss()) {
                 payBounty(victim, killer, manager);
                 recordBloodMoonKill(victim, killer, -outcome.heartDelta());
@@ -148,7 +151,7 @@ public class PlayerDeathService {
             return;
         }
         final LifestealManager manager = plugin.getLifestealManager();
-        rewardKiller(victim, attacker, manager, plugin.getAdminDetector(), plugin.getKillStreakManager());
+        rewardKiller(victim, attacker, manager, plugin.getAdminDetector(), plugin.getKillStreakManager(), true);
         payBounty(victim, attacker, manager);
         recordBloodMoonKill(victim, attacker, heartsTaken);
         plugin.requestTopHologramUpdate();
@@ -158,7 +161,8 @@ public class PlayerDeathService {
                               Player killer,
                               LifestealManager manager,
                               AdminDetector adminDetector,
-                              KillStreakManager killStreakManager) {
+                              KillStreakManager killStreakManager,
+                              boolean heartTaken) {
         if (!plugin.isLifestealEnabledInWorld(killer.getWorld().getName())) {
             plugin.getLogger().info("Skipping lifesteal rewards for killer " + killer.getName()
                     + " in disabled world " + killer.getWorld().getName());
@@ -175,7 +179,7 @@ public class PlayerDeathService {
                 plugin.getHeartsPerKill(killer.getWorld().getName()) * bloodMoonGain(victim)
         ));
 
-        if (killerOutcome.applyHeartGain()) {
+        if (heartTaken && killerOutcome.applyHeartGain()) {
             killerRewardService.applyKillerReward(victim, killer, killerProfile, manager, killerOutcome,
                     bloodMoonGain(victim));
         }

@@ -29,14 +29,14 @@ This page lists all player, moderator, and admin commands exposed by EzLifesteal
 | Command | Description | Permission |
 | --- | --- | --- |
 | `/lifesteal top [page]` | Shows the heart leaderboard with pagination. | `lifesteal.top` |
-| `/lifesteal transfer <player> <amount>` | Transfers hearts to another player (respecting minimum constraints). | `lifesteal.transfer` |
+| `/lifesteal transfer <player> <amount>` | Gives hearts to another online player. Off by default; see [transfer settings](configuration.md#heart-transfers). | `lifesteal.transfer` |
 | `/lifesteal bounty [list\|<player> [hearts]]` | Views bounties, or puts your hearts on a player. | `lifesteal.bounty` |
 | `/lifesteal protection [off]` | Shows or ends your newcomer protection. | `lifesteal.command.base` |
 | `/lifesteal bloodmoon [top]` | Shows the Blood Moon status or leaderboard. | `lifesteal.command.base` |
 | `/lifesteal bloodmoon start [minutes]` / `stop` | Starts or ends a Blood Moon. | `lifesteal.bloodmoon.manage` |
 | `/lifesteal setup` | Opens a menu to change hearts, bans, elimination length, PvP rules and presets. | `lifesteal.setup` |
 | `/lifesteal import lifestealz [confirm]` | Previews, then imports, hearts and eliminations from `plugins/LifeStealZ`. Physical LifeStealZ heart items are not converted. | `lifesteal.import` |
-| `/lifesteal withdraw` | Withdraws one configured basic heart voucher from your heart count. | `lifesteal.withdraw` |
+| `/lifesteal withdraw [amount]` | Turns hearts into basic heart vouchers (one by default). | `lifesteal.withdraw` |
 | `/lifesteal teambank balance` | Shows your current team heart bank balance. | `lifesteal.teambank.balance` |
 | `/lifesteal teambank deposit <amount>` | Deposits hearts from your profile into your team's shared bank. | `lifesteal.teambank.deposit` |
 | `/lifesteal teambank withdraw <amount>` | Withdraws hearts from your team's shared bank into your profile. | `lifesteal.teambank.withdraw` |
@@ -46,12 +46,13 @@ This page lists all player, moderator, and admin commands exposed by EzLifesteal
 
 | Command | Description | Permission |
 | --- | --- | --- |
+| `/lifesteal hearts` | View your own hearts. | `lifesteal.command.base` |
 | `/lifesteal hearts <player>` | View stored hearts for any player (online/offline). | `lifesteal.manage.view` |
 | `/lifesteal set <player> <hearts>` | Set exact heart amount for a player. | `lifesteal.manage.modify` |
 | `/lifesteal add <player> <hearts>` | Add hearts to a player. | `lifesteal.manage.modify` |
 | `/lifesteal remove <player> <hearts>` | Remove hearts from a player. | `lifesteal.manage.modify` |
 | `/lifesteal reset <player>` | Reset one player to default hearts. | `lifesteal.manage.modify` |
-| `/lifesteal revive <player>` | Revive a player and restore default heart state. | `lifesteal.manage.modify` |
+| `/lifesteal revive <player>` | Revive an eliminated player with at least the default hearts. | `lifesteal.manage.modify` |
 | `/lifesteal giveheart <player> <heartId\|tier> [amount]` | Give configured heart items directly. | `lifesteal.manage.modify` |
 | `/lifesteal resetall` | Reset all stored profiles to default hearts. | `lifesteal.manage.resetall` |
 

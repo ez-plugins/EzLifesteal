@@ -52,6 +52,8 @@ class ShopSubcommandTest {
         Player sender = mock(Player.class);
         when(context.getPluginAccessorPublic()).thenReturn(plugin);
         when(plugin.getPlugin()).thenReturn(ezLifestealPlugin);
+        when(ezLifestealPlugin.getEconomy())
+                .thenReturn(java.util.Optional.of(mock(net.milkbowl.vault.economy.Economy.class)));
 
         try (MockedStatic<ShopGuiManager> shopGuiManager = mockStatic(ShopGuiManager.class)) {
             new ShopSubcommand().execute(sender, null, "lifesteal", new String[]{"shop"}, context);

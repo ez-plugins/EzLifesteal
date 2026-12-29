@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.service;
 
+import com.skyblockexp.ezlifesteal.listener.VoucherGuardListener;
 import com.skyblockexp.ezlifesteal.EzLifestealPlugin;
 import com.skyblockexp.ezlifesteal.gui.SetupGuiListener;
 import com.skyblockexp.ezlifesteal.gui.ShopGuiListener;
@@ -18,6 +19,8 @@ public class ListenerService {
 
     private final EzLifestealPlugin plugin;
 
+    private CombatTagService combatTagService;
+
     public ListenerService(DefaultPluginRuntimeServices runtime, EzLifestealPlugin plugin) {
         this.runtime = runtime;
         this.plugin = plugin;
@@ -25,7 +28,7 @@ public class ListenerService {
 
     public void setupCoreListeners(PluginAccessor pluginAccessor) {
         final BanEnforcementService banEnforcementService = new BanEnforcementService(pluginAccessor);
-        final CombatTagService combatTagService = new CombatTagService(pluginAccessor, banEnforcementService,
+        combatTagService = new CombatTagService(pluginAccessor, banEnforcementService,
                 runtime.getZeroHeartBanMessage(), runtime.getZeroHeartKickMessage(),
                 runtime.isCombatLogoutProtectionEnabled(), runtime.getCombatLogoutTagDurationMillis());
         final PlayerDeathService playerDeathService = new PlayerDeathService(pluginAccessor, banEnforcementService);
@@ -46,6 +49,13 @@ public class ListenerService {
         Bukkit.getPluginManager().registerEvents(new ShopGuiListener(), plugin);
         Bukkit.getPluginManager().registerEvents(new SetupGuiListener(), plugin);
         Bukkit.getPluginManager().registerEvents(new PvpRulesListener(pluginAccessor), plugin);
+        Bukkit.getPluginManager().registerEvents(
+                new VoucherGuardListener(new VoucherService(pluginAccessor)), plugin);
+    }
+
+    /** The tag state the listeners feed, or {@code null} before they are registered. */
+    public CombatTagService getCombatTagService() {
+        return combatTagService;
     }
 
     public void shutdownListeners() {

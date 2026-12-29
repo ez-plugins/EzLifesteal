@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import com.skyblockexp.ezlifesteal.service.TeamBankService;
@@ -24,7 +25,8 @@ public final class TeamBankSubcommand implements Subcommand {
         }
 
         if (args.length < 2) {
-            sender.sendMessage("Usage: /" + label + " teambank <balance|deposit|withdraw> [amount]");
+            Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " teambank <balance|deposit|withdraw> [amount]");
             return true;
         }
 
@@ -47,7 +49,8 @@ public final class TeamBankSubcommand implements Subcommand {
                     return true;
                 }
                 if (args.length < 3) {
-                    sender.sendMessage("Usage: /" + label + " teambank deposit <amount>");
+                    Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " teambank deposit <amount>");
                     return true;
                 }
                 final double depositAmount = parseAmount(args[2], plugin, sender);
@@ -73,7 +76,8 @@ public final class TeamBankSubcommand implements Subcommand {
                     return true;
                 }
                 if (args.length < 3) {
-                    sender.sendMessage("Usage: /" + label + " teambank withdraw <amount>");
+                    Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " teambank withdraw <amount>");
                     return true;
                 }
                 final double withdrawAmount = parseAmount(args[2], plugin, sender);
@@ -95,7 +99,8 @@ public final class TeamBankSubcommand implements Subcommand {
                         });
                 return true;
             default:
-                sender.sendMessage("Usage: /" + label + " teambank <balance|deposit|withdraw> [amount]");
+                Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " teambank <balance|deposit|withdraw> [amount]");
                 return true;
         }
     }

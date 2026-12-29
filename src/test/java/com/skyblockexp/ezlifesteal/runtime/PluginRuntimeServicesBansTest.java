@@ -36,6 +36,7 @@ class DefaultPluginRuntimeServicesBansTest {
         when(plugin.getConfig()).thenReturn(new YamlConfiguration());
         when(plugin.getDataFolder()).thenReturn(new java.io.File("build/tmp/runtime-bans-tests"));
 
+        when(plugin.getName()).thenReturn("EzLifesteal");
         DefaultPluginRuntimeServices services = new DefaultPluginRuntimeServices(plugin, new Registry());
 
         // Prepare a BanRepository that reports one active ban
@@ -76,6 +77,7 @@ class DefaultPluginRuntimeServicesBansTest {
         when(plugin.getConfig()).thenReturn(new YamlConfiguration());
         when(plugin.getDataFolder()).thenReturn(new java.io.File("build/tmp/runtime-bans-tests"));
 
+        when(plugin.getName()).thenReturn("EzLifesteal");
         DefaultPluginRuntimeServices services = new DefaultPluginRuntimeServices(plugin, new Registry());
 
         // Create a BanEntry mock that represents a Bukkit ban
@@ -88,7 +90,7 @@ class DefaultPluginRuntimeServicesBansTest {
         BanEntry entry = mock(BanEntry.class);
         when(entry.getBanTarget()).thenReturn(importedProfile);
         when(entry.getReason()).thenReturn("import-reason");
-        when(entry.getSource()).thenReturn("console");
+        when(entry.getSource()).thenReturn("EzLifesteal");
         when(entry.getCreated()).thenReturn(new Date());
         when(entry.getExpiration()).thenReturn(null);
 

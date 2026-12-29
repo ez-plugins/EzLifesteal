@@ -79,6 +79,7 @@ class LifestealReviveBanPersistenceTest {
         OfflinePlayer offlinePlayer = mock(OfflinePlayer.class);
         when(offlinePlayer.getName()).thenReturn("TargetName");
         when(offlinePlayer.getUniqueId()).thenReturn(targetId);
+        when(offlinePlayer.hasPlayedBefore()).thenReturn(true);
 
         try (MockedStatic<Bukkit> mocked = mockStatic(Bukkit.class, CALLS_REAL_METHODS)) {
             mocked.when(() -> Bukkit.getOfflinePlayer(targetId)).thenReturn(offlinePlayer);

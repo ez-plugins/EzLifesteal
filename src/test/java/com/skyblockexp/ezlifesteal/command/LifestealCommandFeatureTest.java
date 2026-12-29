@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.command;
 
+import org.bukkit.OfflinePlayer;
 import com.skyblockexp.ezlifesteal.config.MessageService;
 import com.skyblockexp.ezlifesteal.heart.Heart;
 import com.skyblockexp.ezlifesteal.heart.HeartRegistry;
@@ -148,6 +149,14 @@ class LifestealCommandFeatureTest {
 
         MessageCapturingSender success =
                 new MessageCapturingSender(Set.of("lifesteal.manage.view", "lifesteal.manage.modify"));
+        final PlatformBanAdapter eliminatedBans = mock(PlatformBanAdapter.class);
+        when(eliminatedBans.isBanned(eq(target), any())).thenReturn(true);
+        when(plugin.getBanAdapter()).thenReturn(eliminatedBans);
+        final OfflinePlayer known = mock(OfflinePlayer.class);
+        when(known.hasPlayedBefore()).thenReturn(true);
+        final MockedStatic<Bukkit> players = org.mockito.Mockito.mockStatic(Bukkit.class,
+                org.mockito.Mockito.CALLS_REAL_METHODS);
+        players.when(() -> Bukkit.getOfflinePlayer(target)).thenReturn(known);
         command.onCommand(success.getProxy(), bukkitCommand, "lifesteal", new String[]{"hearts", "target"});
         command.onCommand(success.getProxy(), bukkitCommand, "lifesteal", new String[]{"add", "target", "1"});
         command.onCommand(success.getProxy(), bukkitCommand, "lifesteal", new String[]{"remove", "target", "1"});
@@ -155,6 +164,7 @@ class LifestealCommandFeatureTest {
         command.onCommand(success.getProxy(), bukkitCommand, "lifesteal", new String[]{"reset", "target"});
         command.onCommand(success.getProxy(), bukkitCommand, "lifesteal", new String[]{"revive", "target"});
         runScheduler();
+        players.close();
         verify(manager, times(5)).saveProfileAsync(any(LifestealProfile.class));
         verify(plugin, times(5)).requestTopHologramUpdate();
     }
@@ -222,7 +232,24 @@ class LifestealCommandFeatureTest {
 
         command.onCommand(transferSender, bukkitCommand, "lifesteal", new String[]{"transfer", "target", "bad"});
         verify(plugin.getMessageService()).sendMessage(eq(transferSender), eq("transfer-invalid-amount"));
-        command.onCommand(transferSender, bukkitCommand, "lifesteal", new String[]{"transfer", "target", "2"});
+        final com.skyblockexp.ezlifesteal.config.LifestealConfigAdapter transferConfig =
+                mock(com.skyblockexp.ezlifesteal.config.LifestealConfigAdapter.class);
+        when(transferConfig.getBoolean("transfer.enabled", false)).thenReturn(true);
+        when(plugin.getLifestealConfigAdapter()).thenReturn(transferConfig);
+        Player transferTarget = mock(Player.class);
+        when(transferTarget.getUniqueId()).thenReturn(targetId);
+        when(transferTarget.getName()).thenReturn("target");
+        org.bukkit.World transferWorld = mock(org.bukkit.World.class);
+        when(transferWorld.getName()).thenReturn("world");
+        when(transferSender.getWorld()).thenReturn(transferWorld);
+        when(transferTarget.getWorld()).thenReturn(transferWorld);
+        when(transferSender.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE)).thenReturn(1_000_000);
+        when(manager.getMaxHearts()).thenReturn(40.0);
+        try (MockedStatic<Bukkit> online = org.mockito.Mockito.mockStatic(Bukkit.class,
+                org.mockito.Mockito.CALLS_REAL_METHODS)) {
+            online.when(() -> Bukkit.getPlayerExact("target")).thenReturn(transferTarget);
+            command.onCommand(transferSender, bukkitCommand, "lifesteal", new String[]{"transfer", "target", "2"});
+        }
         runScheduler();
         verify(manager, times(2)).saveProfileAsync(any(LifestealProfile.class));
 

@@ -1,21 +1,36 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
-import com.skyblockexp.ezlifesteal.model.LifestealProfile;
+import com.skyblockexp.ezlifesteal.config.MessageService;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
-import com.skyblockexp.ezlifesteal.service.LifestealManager;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
+import com.skyblockexp.ezlifesteal.service.TransferCooldowns;
+import com.skyblockexp.ezlifesteal.service.TransferService;
+import java.math.BigDecimal;
+import java.util.Map;
+import java.util.function.Function;
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 public class TransferSubcommand implements Subcommand {
+    private final TransferCooldowns cooldowns = new TransferCooldowns();
+
+    private final Function<String, Player> onlinePlayers;
+
+    public TransferSubcommand() {
+        this(Bukkit::getPlayerExact);
+    }
+
+    TransferSubcommand(Function<String, Player> onlinePlayers) {
+        this.onlinePlayers = onlinePlayers;
+    }
+
     @Override
     public boolean execute(CommandSender sender, Command command, String label, String[] args,
             LifestealCommand context) {
-        if (!(sender instanceof Player)) {
+        if (!(sender instanceof Player player)) {
             sender.sendMessage("This command can only be used by players.");
             return true;
         }
@@ -23,97 +38,59 @@ public class TransferSubcommand implements Subcommand {
             return true;
         }
         if (args.length < 3) {
-            sender.sendMessage("Usage: /" + label + " transfer <player> <amount>");
+            Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " transfer <player> <amount>");
             return true;
         }
-        final String lookupTarget = args[1];
+        final PluginAccessor plugin = context.getPluginAccessorPublic();
         final double amount;
         try {
             amount = Double.parseDouble(args[2]);
         }
         catch (NumberFormatException ex) {
-            context.getPluginAccessorPublic().getMessageService().sendMessage(sender, "transfer-invalid-amount");
+            plugin.getMessageService().sendMessage(sender, "transfer-invalid-amount");
             return true;
         }
-        if (amount <= 0) {
-            context.getPluginAccessorPublic().getMessageService().sendMessage(sender, "transfer-invalid-amount");
-            return true;
-        }
-
-        final Player playerSender = (Player) sender;
-        final UUID senderId = playerSender.getUniqueId();
-
-        final PluginAccessor plugin = context.getPluginAccessorPublic();
-        final LifestealManager manager = plugin.getLifestealManager();
-
-        context.getPlayerLookupServicePublic().lookupUniqueId(lookupTarget)
-                .thenAccept(optionalUuid -> {
-                    
-                    if (optionalUuid.isEmpty()) {
-                        context.sendPlayerNotFoundPublic(sender, lookupTarget);
-                        return;
-                    }
-                    final UUID targetId = optionalUuid.get();
-                    if (targetId.equals(senderId)) {
-                        context.getPluginAccessorPublic().getMessageService().sendMessage(sender, "transfer-self");
-                        return;
-                    }
-
-                    final Optional<LifestealProfile> senderProfileOpt = manager.getLoadedProfile(senderId);
-                    final Optional<LifestealProfile> targetProfileOpt = manager.getLoadedProfile(targetId);
-
-                    final CompletableFuture<LifestealProfile> senderFuture = senderProfileOpt
-                            .map(CompletableFuture::completedFuture)
-                                    .orElseGet(() -> manager.loadProfileAsync(senderId));
-                    final CompletableFuture<LifestealProfile> targetFuture = targetProfileOpt
-                            .map(CompletableFuture::completedFuture)
-                                    .orElseGet(() -> manager.loadProfileAsync(targetId));
-
-                    senderFuture.thenCombineAsync(targetFuture, (senderProfile, targetProfile) -> {
-                        
-                        if (senderProfile.getHearts() < amount) {
-                            context.getMainThreadExecutorPublic()
-                                    .execute(() -> plugin.getMessageService().sendMessage(
-                                            sender, "transfer-insufficient-hearts", new java.util.HashMap<>()));
-                            return null;
-                        }
-                        final double beforeSender = senderProfile.getHearts();
-                        final double beforeTarget = targetProfile.getHearts();
-                        senderProfile.removeHearts(amount, manager.getMinHearts());
-                        targetProfile.addHearts(amount, manager.getMaxHearts());
-                        manager.saveProfileAsync(senderProfile);
-                        manager.saveProfileAsync(targetProfile);
-                        // Send success messages immediately so unit tests (which may use
-                        // a direct executor) see the interaction deterministically.
-                        try {
-                            final java.util.Map<String, String> placeholders = new java.util.HashMap<>();
-                            placeholders.put("player", context.resolvePlayerNamePublic(null, lookupTarget));
-                            placeholders.put("amount", String.format("%.0f", amount));
-                            placeholders.put("remaining", String.format("%.0f", senderProfile.getHearts()));
-                            plugin.getMessageService().sendMessage(sender, "transfer-success", placeholders);
-                        }
-                        catch (Exception ignored) {
-                        }
-                        context.getMainThreadExecutorPublic().execute(() -> {
-                            final java.util.Map<String, String> placeholders2 = new java.util.HashMap<>();
-                            placeholders2.put("player", context.resolvePlayerNamePublic(null, lookupTarget));
-                            placeholders2.put("amount", String.format("%.0f", amount));
-                            placeholders2.put("remaining", String.format("%.0f", senderProfile.getHearts()));
-                            plugin.getMessageService().sendMessage(sender, "transfer-success", placeholders2);
-                            plugin.requestTopHologramUpdate();
-                        });
-                        return null;
-                    }, context.getMainThreadExecutorPublic()).exceptionally(throwable -> {
-                        context.handleAsyncFailure(sender, throwable, "transfer profiles");
-                        return null;
-                    });
-                })
-                .exceptionally(throwable -> {
-                    context.getMainThreadExecutorPublic()
-                            .execute(() -> context.handleLookupFailure(sender, lookupTarget, throwable));
-                    return null;
-                });
-
+        final Player target = onlinePlayers.apply(args[1]);
+        final TransferService service = new TransferService(plugin, cooldowns);
+        report(plugin.getMessageService(), player, target, amount, service.transfer(player, target, amount));
         return true;
+    }
+
+    private void report(MessageService messages, Player sender, Player target, double amount,
+            TransferService.Result result) {
+        final String key = switch (result.status()) {
+            case SUCCESS -> "transfer-success";
+            case DISABLED -> "transfer-disabled";
+            case WORLD_DISABLED -> "transfer-world-disabled";
+            case INVALID_AMOUNT -> "transfer-invalid-amount";
+            case NOT_ONLINE -> "transfer-not-online";
+            case SELF -> "transfer-self";
+            case PLAYTIME -> "transfer-playtime";
+            case IN_COMBAT -> "transfer-in-combat";
+            case PROTECTED -> "transfer-protected";
+            case COOLDOWN -> "transfer-cooldown";
+            case ABOVE_LIMIT -> "transfer-above-limit";
+            case PROFILE_UNAVAILABLE -> "transfer-profile-unavailable";
+            case INSUFFICIENT_HEARTS -> "transfer-insufficient-hearts";
+            case RECIPIENT_FULL -> "transfer-recipient-full";
+        };
+        final String targetName = target == null ? "" : target.getName();
+        final Map<String, String> placeholders = Map.of(
+                "player", targetName,
+                "amount", plain(amount),
+                "remaining", plain(result.senderHearts()),
+                "seconds", Long.toString(result.secondsLeft()),
+                "max", plain(result.settings().maxAmount()),
+                "minutes", Integer.toString(result.settings().minPlaytimeMinutes()));
+        messages.sendMessage(sender, key, placeholders);
+        if (result.status() == TransferService.Status.SUCCESS) {
+            messages.sendMessage(target, "transfer-received",
+                    Map.of("player", sender.getName(), "amount", plain(amount)));
+        }
+    }
+
+    private static String plain(double value) {
+        return Double.isFinite(value) ? BigDecimal.valueOf(value).stripTrailingZeros().toPlainString() : "";
     }
 }

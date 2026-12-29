@@ -8,6 +8,7 @@ import com.skyblockexp.ezlifesteal.service.BeaconSpawnService;
 import com.skyblockexp.ezlifesteal.service.BloodMoonEventService;
 import com.skyblockexp.ezlifesteal.service.BloodMoonService;
 import com.skyblockexp.ezlifesteal.service.BountyService;
+import com.skyblockexp.ezlifesteal.service.CombatTagService;
 import com.skyblockexp.ezlifesteal.service.NewcomerProtectionService;
 import com.skyblockexp.ezlifesteal.detector.AdminDetector;
 import com.skyblockexp.ezlifesteal.detector.SmurfDetector;
@@ -117,6 +118,14 @@ public final class RuntimePluginFacade implements PluginAccessor {
 
     @Override public TeamBankService getTeamBankService() {
         return runtime.getTeamBankService();
+    }
+
+    @Override public java.util.concurrent.Executor getStorageExecutor() {
+        return runtime.getStorageExecutor();
+    }
+
+    @Override public CombatTagService getCombatTagService() {
+        return runtime.getCombatTagService();
     }
 
     @Override public NewcomerProtectionService getNewcomerProtectionService() {
