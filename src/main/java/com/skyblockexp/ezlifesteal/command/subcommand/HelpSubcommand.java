@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.command.FeatureVisibility;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.config.MessageService;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
@@ -19,7 +20,9 @@ public class HelpSubcommand implements Subcommand {
     @Override
     public boolean execute(CommandSender sender, Command command, String label, String[] args,
             LifestealCommand context) {
-        final List<String> allowedSubcommands = LifestealCommand.listAllowedSubcommands(sender);
+        final List<String> allowedSubcommands = LifestealCommand.listAllowedSubcommands(sender).stream()
+                .filter(name -> FeatureVisibility.isEnabled(name, context.getPluginAccessorPublic()))
+                .toList();
         final int requestedPage = parseRequestedPage(sender, args, context);
         if (requestedPage < 0) {
             return true;

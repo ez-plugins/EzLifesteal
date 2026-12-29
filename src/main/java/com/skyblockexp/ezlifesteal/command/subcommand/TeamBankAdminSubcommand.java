@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import com.skyblockexp.ezlifesteal.service.TeamBankAdminService;
@@ -41,7 +42,8 @@ public final class TeamBankAdminSubcommand implements Subcommand {
         switch (action) {
             case "balance" -> {
                 if (args.length < 3) {
-                    sender.sendMessage("Usage: /" + label + " teambank-admin balance <team>");
+                    Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " teambank-admin balance <team>");
                     return true;
                 }
                 service.adminBalance(args[2])
@@ -55,7 +57,8 @@ public final class TeamBankAdminSubcommand implements Subcommand {
             }
             case "deposit" -> {
                 if (args.length < 4) {
-                    sender.sendMessage("Usage: /" + label + " teambank-admin deposit <team> <amount>");
+                    Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " teambank-admin deposit <team> <amount>");
                     return true;
                 }
                 final double amount = parseAmount(args[3], sender);
@@ -73,7 +76,8 @@ public final class TeamBankAdminSubcommand implements Subcommand {
             }
             case "withdraw" -> {
                 if (args.length < 4) {
-                    sender.sendMessage("Usage: /" + label + " teambank-admin withdraw <team> <amount>");
+                    Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " teambank-admin withdraw <team> <amount>");
                     return true;
                 }
                 final double amount = parseAmount(args[3], sender);
@@ -91,7 +95,8 @@ public final class TeamBankAdminSubcommand implements Subcommand {
             }
             case "reset" -> {
                 if (args.length < 3) {
-                    sender.sendMessage("Usage: /" + label + " teambank-admin reset <team>");
+                    Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " teambank-admin reset <team>");
                     return true;
                 }
                 service.adminReset(args[2])
@@ -105,7 +110,8 @@ public final class TeamBankAdminSubcommand implements Subcommand {
             }
             case "transfer" -> {
                 if (args.length < 5) {
-                    sender.sendMessage("Usage: /" + label + " teambank-admin transfer <fromTeam> <toTeam> <amount>");
+                    Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " teambank-admin transfer <fromTeam> <toTeam> <amount>");
                     return true;
                 }
                 final double amount = parseAmount(args[4], sender);

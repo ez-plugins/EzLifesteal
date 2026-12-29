@@ -1,5 +1,9 @@
 package com.skyblockexp.ezlifesteal.listener;
 
+import com.skyblockexp.ezlifesteal.util.UsableBlocks;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Set;
+import com.skyblockexp.ezlifesteal.compat.QuitReasons;
 import com.skyblockexp.ezlifesteal.config.MessageService;
 import com.skyblockexp.ezlifesteal.detector.AdminDetector;
 import com.skyblockexp.ezlifesteal.killstreak.KillStreakManager;
@@ -48,6 +52,8 @@ public class PlayerListener implements Listener {
     private final BeaconReviveService beaconReviveService;
 
     private final KillCreditService killCreditService;
+
+    private final Set<UUID> onlineSessions = ConcurrentHashMap.newKeySet();
 
     private String banMessage;
 
@@ -147,6 +153,7 @@ public class PlayerListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerJoin(PlayerJoinEvent event) {
         final Player player = event.getPlayer();
+        onlineSessions.add(player.getUniqueId());
         combatTagService.clearPlayerState(player.getUniqueId());
         if (!plugin.isGlobalLifestealEnabled()) {
             plugin.clearHeartStatus(player.getUniqueId());
@@ -229,7 +236,9 @@ public class PlayerListener implements Listener {
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         final Player player = event.getPlayer();
-        if (combatTagService.isInCombat(player.getUniqueId())
+        onlineSessions.remove(player.getUniqueId());
+        if (!QuitReasons.wasKicked(event)
+                && combatTagService.isInCombat(player.getUniqueId())
                 && plugin.isGlobalLifestealEnabled()
                 && plugin.isLifestealEnabledInWorld(player.getWorld().getName())) {
             final UUID opponent = combatTagService.getOpponent(player.getUniqueId());
@@ -247,7 +256,10 @@ public class PlayerListener implements Listener {
                                 .severe("Failed to save profile for " + player.getName()
                                         + ": " + throwable.getMessage());
                     }
-                    manager.unload(player.getUniqueId());
+                    // A player who is already back keeps the profile this session is using.
+                    if (!onlineSessions.contains(player.getUniqueId())) {
+                        manager.unload(player.getUniqueId());
+                    }
                 })
         );
 
@@ -304,6 +316,10 @@ public class PlayerListener implements Listener {
                 && event.getClickedBlock() != null
                 && beaconReviveService.tryHandleBeaconInteract(player, item, event.getClickedBlock())) {
             event.setCancelled(true);
+            return;
+        }
+
+        if (opensBlock(event, player)) {
             return;
         }
 
@@ -366,11 +382,19 @@ public class PlayerListener implements Listener {
                 plugin.sendHeartStatus(player, profile.getHearts());
             });
             item.setAmount(Math.max(0, item.getAmount() - 1));
-            final Location location = player.getLocation().add(0, 1, 0);
+            final Location location = player.getLocation().add(0, 0.2, 0);
             particleEffectService.spawnHeartConsumptionEffects(player, location);
         }
         catch (Exception ignored) {
         }
+    }
+
+    /** As in vanilla, using a chest or workstation wins over the held item unless the player sneaks. */
+    private boolean opensBlock(PlayerInteractEvent event, Player player) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || player.isSneaking()) {
+            return false;
+        }
+        return UsableBlocks.isUsable(event.getClickedBlock());
     }
 
     @SuppressWarnings("unused")

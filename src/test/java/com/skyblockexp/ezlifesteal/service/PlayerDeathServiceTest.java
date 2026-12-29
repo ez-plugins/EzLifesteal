@@ -157,7 +157,7 @@ class PlayerDeathServiceTest {
 
     @ParameterizedTest
     @CsvSource({
-        "true,false,8.0,9.0",
+        "true,false,8.0,7.0",
         "false,true,6.0,7.0"
     })
     void handlePlayerDeathAppliesAdminBypassForVictimAndKiller(boolean bypassVictimLoss,
@@ -418,5 +418,36 @@ class PlayerDeathServiceTest {
         when(player.getWorld()).thenReturn(world);
         when(world.getName()).thenReturn(worldName);
         return player;
+    }
+
+    /** Regression: killing a player at the floor kept paying out hearts and heart items. */
+    @ParameterizedTest
+    @CsvSource({"true", "false"})
+    void handlePlayerDeathGivesNoRewardWhenVictimIsAlreadyAtTheFloor(boolean dropHeartOnDeath) {
+        PluginAccessor plugin = basePlugin();
+        LifestealManager manager = mock(LifestealManager.class);
+        KillerRewardService rewards = mock(KillerRewardService.class);
+        Player victim = player("victim", "world");
+        Player killer = player("killer", "world");
+        LifestealProfile victimProfile = new LifestealProfile(victim.getUniqueId(), 6.0);
+
+        when(plugin.getLifestealManager()).thenReturn(manager);
+        when(plugin.getAdminDetector()).thenReturn(null);
+        when(plugin.getHeartsLostOnDeath("world")).thenReturn(1.0);
+        when(plugin.getHeartsPerKill("world")).thenReturn(1.0);
+        when(plugin.isDropHeartOnDeath()).thenReturn(dropHeartOnDeath);
+        when(manager.getOrCreateProfile(victim.getUniqueId())).thenReturn(victimProfile);
+        LifestealProfile killerProfile = new LifestealProfile(killer.getUniqueId(), 10.0);
+        when(manager.getOrCreateProfile(killer.getUniqueId())).thenReturn(killerProfile);
+        when(manager.getMinHearts()).thenReturn(6.0);
+        when(manager.saveProfileAsync(any())).thenReturn(CompletableFuture.completedFuture(null));
+
+        try (MockedStatic<SchedulerAdapter> scheduler = org.mockito.Mockito.mockStatic(SchedulerAdapter.class)) {
+            PlayerDeathService service = new PlayerDeathService(plugin, mock(BanEnforcementService.class),
+                    new DeathOutcomePolicy(), new BanMessageFormatter(), rewards);
+            service.handlePlayerDeath(victim, killer, false, "", "");
+        }
+
+        org.mockito.Mockito.verifyNoInteractions(rewards);
     }
 }

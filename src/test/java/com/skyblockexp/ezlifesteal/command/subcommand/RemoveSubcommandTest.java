@@ -80,6 +80,7 @@ class RemoveSubcommandTest {
         when(manager.getMinHearts()).thenReturn(1.0);
         when(manager.loadProfileAsync(targetId)).thenReturn(CompletableFuture.completedFuture(profile));
         when(offline.isOnline()).thenReturn(false);
+        when(offline.hasPlayedBefore()).thenReturn(true);
 
         try (MockedStatic<Bukkit> mocked = mockStatic(Bukkit.class)) {
             mocked.when(() -> Bukkit.getOfflinePlayer(targetId)).thenReturn(offline);

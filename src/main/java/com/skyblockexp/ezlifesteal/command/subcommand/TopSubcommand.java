@@ -1,11 +1,10 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.util.PlayerNames;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.model.LifestealProfile;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import com.skyblockexp.ezlifesteal.service.LifestealManager;
-import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 
@@ -69,7 +68,7 @@ public class TopSubcommand implements Subcommand {
                     final LifestealProfile profile = profiles.get(index);
                     plugin.getMessageService().sendMessage(sender, "top-entry", java.util.Map.of(
                             "rank", Integer.toString(index + 1),
-                            "player", resolvePlayerName(profile),
+                            "player", PlayerNames.of(profile.getUniqueId()),
                             "hearts", Double.toString(profile.getHearts())
                     ));
                 }
@@ -84,19 +83,5 @@ public class TopSubcommand implements Subcommand {
             context.getMainThreadExecutorPublic().execute(uiTask);
         });
         return true;
-    }
-
-    private String resolvePlayerName(LifestealProfile profile) {
-        try {
-            final OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(profile.getUniqueId());
-            final String name = offlinePlayer != null ? offlinePlayer.getName() : null;
-            if (name != null && !name.isBlank()) {
-                return name;
-            }
-        }
-        catch (Throwable ignored) {
-            // Bukkit lookup may be unavailable in isolated unit tests; fall through to UUID fallback.
-        }
-        return profile.getUniqueId().toString();
     }
 }

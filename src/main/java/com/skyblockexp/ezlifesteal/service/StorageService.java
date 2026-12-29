@@ -18,12 +18,15 @@ import java.io.File;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import com.skyblockexp.ezlifesteal.util.ban.BanEntryView;
+import com.skyblockexp.ezlifesteal.util.ban.BanOwnership;
 import com.skyblockexp.ezlifesteal.util.ban.PlatformBanAdapter;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
@@ -171,7 +174,7 @@ public class StorageService {
         final File dataFolder = new File(plugin.getDataFolder(), "data");
         final File dataFile = new File(dataFolder, fileName);
         storageSummary = reason == null
-                ? "YAML storage (" + dataFile.getPath() + ")"
+                ? "YAML storage (" + new File(dataFolder, "players").getPath() + "/<uuid>.yml)"
                 : "YAML storage (" + reason + ")";
         return new YamlStorageProvider(dataFolder, fileName);
     }
@@ -212,21 +215,22 @@ public class StorageService {
             return;
         }
         final PlatformBanAdapter banAdapter = PlatformBanAdapter.create();
+        final Set<BanEntryView> serverBans = banAdapter.getBanEntries();
         for (BanRecord record : activeBans) {
             final String playerName = record.getPlayerName();
             final UUID playerUuid = record.getUniqueId();
             if (playerName == null || playerName.isBlank() || playerUuid == null) {
                 continue;
             }
-            if (!banAdapter.isBanned(playerUuid, playerName)) {
-                // The ban is active in storage but absent from Bukkit's ban list.
-                // This indicates the player was manually pardoned (e.g. /pardon). Sync the
-                // removal to storage so the player is not re-banned on the next restart.
+            // Gone from Bukkit's list means a manual /pardon; a ban from another source was imported by an
+            // older version or replaced ours. Either way it is no longer a lifesteal ban.
+            if (!banAdapter.isBanned(playerUuid, playerName)
+                    || BanOwnership.isIssuedByOther(serverBans, playerUuid, playerName, plugin.getName())) {
                 try {
                     getBanRepository().removeBan(playerUuid);
                 }
                 catch (StorageException exception) {
-                    plugin.getLogger().warning("Failed to sync pardon for " + playerName
+                    plugin.getLogger().warning("Failed to drop the stored ban for " + playerName
                             + " into storage: " + exception.getMessage());
                 }
             }
@@ -239,7 +243,9 @@ public class StorageService {
             return;
         }
         for (BanEntryView entry : PlatformBanAdapter.create().getBanEntries()) {
-            persistBanEntry(repository, entry);
+            if (Objects.equals(plugin.getName(), entry.getSource())) {
+                persistBanEntry(repository, entry);
+            }
         }
     }
 

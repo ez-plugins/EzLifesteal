@@ -167,8 +167,9 @@ class StorageServiceTest {
 
     @Test
     void importRuntimeBansIntoStoragePersistsSupportedEntries() throws Exception {
-        StorageService service = new StorageService(mock(EzLifestealPlugin.class), mock(Registry.class),
-                mock(ConfigLoader.class));
+        EzLifestealPlugin plugin = mock(EzLifestealPlugin.class);
+        when(plugin.getName()).thenReturn("EzLifesteal");
+        StorageService service = new StorageService(plugin, mock(Registry.class), mock(ConfigLoader.class));
         BanRepository repository = mock(BanRepository.class);
         setField(service, "banRepository", repository);
 
@@ -181,7 +182,7 @@ class StorageServiceTest {
         BanEntry validEntry = mock(BanEntry.class);
         when(validEntry.getBanTarget()).thenReturn(validProfile);
         when(validEntry.getReason()).thenReturn("r");
-        when(validEntry.getSource()).thenReturn("console");
+        when(validEntry.getSource()).thenReturn("EzLifesteal");
 
         com.destroystokyo.paper.profile.PlayerProfile blankProfile =
                 mock(com.destroystokyo.paper.profile.PlayerProfile.class);
@@ -312,5 +313,40 @@ class StorageServiceTest {
         var field = target.getClass().getDeclaredField(fieldName);
         field.setAccessible(true);
         field.set(target, value);
+    }
+
+    /** Regression: a staff /ban was recorded as an elimination, so a lifesteal revive lifted it. */
+    @Test
+    void reconcileRuntimeBansDropsRecordsForServerBansFromOtherSources() throws Exception {
+        EzLifestealPlugin plugin = mock(EzLifestealPlugin.class);
+        when(plugin.getName()).thenReturn("EzLifesteal");
+        when(plugin.getLogger()).thenReturn(java.util.logging.Logger.getAnonymousLogger());
+        StorageService service = new StorageService(plugin, mock(Registry.class), mock(ConfigLoader.class));
+        BanRepository repository = mock(BanRepository.class);
+        UUID griefer = UUID.randomUUID();
+        when(repository.loadActiveBans()).thenReturn(List.of(
+                new BanRecord(griefer, "Griefer", "griefing", "Server", Instant.now(), null, true)));
+        setField(service, "banRepository", repository);
+
+        com.destroystokyo.paper.profile.PlayerProfile profile =
+                mock(com.destroystokyo.paper.profile.PlayerProfile.class);
+        when(profile.getId()).thenReturn(griefer);
+        when(profile.getName()).thenReturn("Griefer");
+        org.bukkit.BanEntry entry = mock(org.bukkit.BanEntry.class);
+        when(entry.getBanTarget()).thenReturn(profile);
+        when(entry.getSource()).thenReturn("Server");
+        BanList banList = mock(BanList.class);
+        when(banList.getBanEntries()).thenReturn(java.util.Set.of(entry));
+        when(banList.isBanned(profile)).thenReturn(true);
+
+        try (MockedStatic<Bukkit> bukkit = Mockito.mockStatic(Bukkit.class)) {
+            bukkit.when(() -> Bukkit.getBanList(BanList.Type.PROFILE)).thenReturn(banList);
+            bukkit.when(() -> Bukkit.createProfile(griefer, "Griefer")).thenReturn(profile);
+
+            service.reconcileRuntimeBans();
+        }
+
+        verify(repository, Mockito.never()).saveBan(Mockito.any());
+        verify(repository).removeBan(griefer);
     }
 }

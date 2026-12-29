@@ -174,10 +174,13 @@ public class BeaconReviveService {
                     if (spawnSvc != null) {
                         spawnSvc.markUsedByLocation(clickedBlock.getLocation(), plugin);
                     }
-                    applyOnlineEffects(manager, result);
+                    final boolean unbanned = applyOnlineEffects(manager, result);
                     final ReviveAnimationSettings settings = plugin.getReviveAnimationSettings();
                     reviveAnimationService.playReviveAnimation(clickedBlock.getLocation(), player, settings);
                     sendSuccess(player, result);
+                    if (!unbanned) {
+                        new LifestealUnbanService(plugin).notifyServerBanKept(player, result.playerName());
+                    }
                     plugin.requestTopHologramUpdate();
                 }));
     }
@@ -200,7 +203,7 @@ public class BeaconReviveService {
                 });
     }
 
-    private void applyOnlineEffects(LifestealManager manager, BeaconReviveResult result) {
+    private boolean applyOnlineEffects(LifestealManager manager, BeaconReviveResult result) {
         final OfflinePlayer offlineTarget = Bukkit.getOfflinePlayer(result.uniqueId());
         if (offlineTarget.isOnline()) {
             final Player onlineTarget = offlineTarget.getPlayer();
@@ -212,7 +215,7 @@ public class BeaconReviveService {
             }
         }
 
-        plugin.getBanAdapter().removeBan(result.uniqueId(), result.playerName());
+        return new LifestealUnbanService(plugin).liftServerBan(result.uniqueId(), result.playerName());
     }
 
     private CompletableFuture<Void> clearPersistedBanAsync(UUID uniqueId) {

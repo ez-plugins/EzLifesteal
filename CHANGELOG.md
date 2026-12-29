@@ -10,8 +10,26 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 
 ## [Unreleased]
 
+### Changed
+
+- **Heart transfers are now off by default.** Set `transfer.enabled: true` in `lifesteal-core.yml` to keep them; upgraded
+  servers have to add the section.
+- Transfers need both players online, out of combat and without newcomer protection, and are limited by
+  `cooldown-seconds`, `max-amount` and `min-playtime-minutes`. A transfer that would overfill the recipient is refused
+  instead of destroying hearts. Both health bars update and the recipient is told.
+- `revive` only works on eliminated players and never lowers their hearts. `set`, `add`, `remove`, `reset` and
+  `revive` refuse names that have never joined.
+- `giveheart` is limited to 2304 per command and drops what does not fit; `bloodmoon start` is limited to 1440 minutes.
+- Heart vouchers can no longer be used in vanilla crafting, anvils or villager trades.
+- Right-clicking a chest, door or workstation with a voucher opens it; sneak to use the voucher instead.
+- Kicks during combat no longer count as combat logouts.
+- New installs only: scheduled beacon spawning is off, and shop prices are lower with no purchase broadcasts.
+- Help hides disabled features, and `/lifesteal shop` says up front when there is no economy.
+
 ### Added
 
+- `/lifesteal withdraw [amount]`.
+- Message keys for usage lines, shop errors and other previously hard-coded text in all languages.
 - Timed eliminations: `elimination.duration` in `lifesteal-core.yml` (for example `24h`) ends a zero-heart ban on its
   own and gives the player their starting hearts back.
 - `/lifesteal setup`: a menu for hearts, bans, elimination length, PvP rules and presets (`lifesteal.setup`).
@@ -25,6 +43,22 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 
 ### Fixed
 
+- `/lifesteal transfer` and `/lifesteal teambank deposit` can no longer create hearts from a player at `min-hearts`; the
+  amount must leave the sender at or above the minimum.
+- `/lifesteal transfer <player> NaN` (or `Infinity`) is rejected instead of corrupting both profiles.
+- Server bans from staff or other plugins are no longer imported as eliminations, and reviving a player no longer
+  lifts them. Records imported this way by earlier versions are dropped on startup; the server ban stays.
+- Killing a player who loses no heart (exempt admin, or already at `min-hearts` with bans off) no longer gives the
+  killer a heart or heart item.
+- `set`, `add` and `remove` reject `NaN` and `Infinity`, and `add` updates an online player's health bar.
+- Command results are handled on the server thread instead of storage threads.
+- A profile that is not loaded is read from storage instead of being replaced by a default one, and rejoining quickly no
+  longer unloads the profile in use.
+- Ban records are saved off the main thread; the YAML leaderboard only re-reads changed files.
+- Leaderboard hologram lines are no longer saved with the world, which left duplicates behind, and unknown players show
+  as `Unknown` instead of a UUID.
+- `/lifesteal hearts` shows your own hearts without an admin permission.
+- Heart consumption particles spawn at the feet instead of in front of the camera.
 - End crystal hits now start combat tags and are blocked by newcomer protection.
 
 ---

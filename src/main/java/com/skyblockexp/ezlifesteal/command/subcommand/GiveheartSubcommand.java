@@ -1,5 +1,9 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import org.bukkit.inventory.ItemStack;
+import java.util.Map;
+import com.skyblockexp.ezlifesteal.config.Messages;
+import com.skyblockexp.ezlifesteal.compat.AdapterSupport;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.heart.Heart;
 import com.skyblockexp.ezlifesteal.heart.HeartRegistry;
@@ -12,6 +16,9 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 public class GiveheartSubcommand implements Subcommand {
+    /** A full inventory of 64-stacks. */
+    private static final int MAX_AMOUNT = 36 * 64;
+
     @Override
     public boolean execute(CommandSender sender, Command command, String label, String[] args,
             LifestealCommand context) {
@@ -19,7 +26,8 @@ public class GiveheartSubcommand implements Subcommand {
             return true;
         }
         if (args.length < 3) {
-            sender.sendMessage("Usage: /" + label + " giveheart <player> <heartId|tier> [amount]");
+            Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " giveheart <player> <heartId|tier> [amount]");
             return true;
         }
         final String lookupTarget = args[1];
@@ -40,6 +48,12 @@ public class GiveheartSubcommand implements Subcommand {
         }
 
         final PluginAccessor plugin = context.getPluginAccessorPublic();
+        if (amount > MAX_AMOUNT) {
+            Messages.send(plugin.getMessageService(), sender, "giveheart-too-many",
+                    java.util.Map.of("max", Integer.toString(MAX_AMOUNT)),
+                    "You can give at most " + MAX_AMOUNT + " hearts at once.");
+            return true;
+        }
         final HeartRegistry registry = plugin.getHeartRegistry();
 
         final String lookupTargetFinal = lookupTarget;
@@ -73,9 +87,9 @@ public class GiveheartSubcommand implements Subcommand {
                     if (offline.isOnline()) {
                         final Player target = offline.getPlayer();
                         if (target != null) {
-                            for (int i = 0; i < amountFinal; i++) {
-                                target.getInventory().addItem(heart.createItemStack());
-                            }
+                            final Heart given = heart;
+                            AdapterSupport.runForPlayer(pluginFinal.getPlugin(), target,
+                                    () -> give(pluginFinal, target, given, amountFinal));
                             pluginFinal.getMessageService().sendMessage(target, "giveheart-received", java.util.Map.of(
                                     "player", target.getName(),
                                     "amount", Integer.toString(amountFinal),
@@ -102,5 +116,20 @@ public class GiveheartSubcommand implements Subcommand {
                 });
 
         return true;
+    }
+
+    /** Gives whole stacks and drops what does not fit at the player's feet, so nothing is lost. */
+    private void give(PluginAccessor plugin, Player target, Heart heart, int amount) {
+        int remaining = amount;
+        while (remaining > 0) {
+            final ItemStack stack = heart.createItemStack();
+            final int size = Math.min(remaining, Math.max(1, stack.getMaxStackSize()));
+            stack.setAmount(size);
+            final Map<Integer, ItemStack> leftover = target.getInventory().addItem(stack);
+            if (leftover != null && !leftover.isEmpty()) {
+                AdapterSupport.dropItemLeftoversAtPlayer(plugin.getPlugin(), target, leftover);
+            }
+            remaining -= size;
+        }
     }
 }

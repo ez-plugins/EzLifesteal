@@ -24,7 +24,9 @@ class WithdrawSubcommandTest {
         Player sender = Mockito.mock(Player.class);
         when(context.requirePermissionPublic(any(), anyString(), any())).thenReturn(true);
 
-        new WithdrawSubcommand(service).execute(sender, null, "lifesteal", new String[]{"withdraw", "2"}, context);
+        when(context.getPluginAccessorPublic()).thenReturn(Mockito.mock(PluginAccessor.class));
+
+        new WithdrawSubcommand(service).execute(sender, null, "lifesteal", new String[]{"withdraw", "-2"}, context);
 
         verify(sender).sendMessage(anyString());
         Mockito.verifyNoInteractions(service);
@@ -40,7 +42,7 @@ class WithdrawSubcommandTest {
         when(plugin.getHeartRegistry()).thenReturn(heartRegistry);
 
         HeartWithdrawService service = Mockito.mock(HeartWithdrawService.class);
-        when(service.withdraw(any(), any(), any())).thenReturn(
+        when(service.withdraw(any(), any(), any(), Mockito.eq(1))).thenReturn(
                 HeartWithdrawService.WithdrawResult.success("basic", 9.0D)
         );
 

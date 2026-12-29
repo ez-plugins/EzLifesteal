@@ -68,6 +68,10 @@ public class BountySubcommand implements Subcommand {
             messages.sendMessage(placer, "modify-invalid-amount");
             return;
         }
+        if (placer.getUniqueId().equals(target.getUniqueId())) {
+            messages.sendMessage(placer, "bounty-self");
+            return;
+        }
         final NewcomerProtectionService protection = plugin.getNewcomerProtectionService();
         if (bounties.getSettings().protectNewcomers() && protection != null && protection.isProtected(target)) {
             messages.sendMessage(placer, "protection-target", Map.of("player", target.getName()));

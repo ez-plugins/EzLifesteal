@@ -57,3 +57,20 @@ This is the high-level map for all EzLifesteal YAML files.
 2. Save YAML with valid indentation/spaces.
 3. Run `/lifesteal reload`.
 4. Validate behavior with `/lifesteal test kill` and `/lifesteal test death` in staging.
+
+## Heart transfers
+
+`/lifesteal transfer <player> <amount>` is off until you enable it in `lifesteal-core.yml`. Servers upgrading with an
+existing `lifesteal-core.yml` need to add the section.
+
+```yaml
+transfer:
+  enabled: true
+  cooldown-seconds: 60
+  max-amount: 5
+  min-playtime-minutes: 60
+```
+
+A transfer moves the full amount or nothing. It is refused when either player is offline, in combat, under newcomer
+protection or in a world with lifesteal off, when the sender would drop below `min-hearts`, or when the recipient would
+exceed `max-hearts`. Amounts are whole or half hearts.

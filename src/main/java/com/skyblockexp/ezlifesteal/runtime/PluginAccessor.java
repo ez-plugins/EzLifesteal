@@ -9,6 +9,7 @@ import com.skyblockexp.ezlifesteal.service.BeaconSpawnService;
 import com.skyblockexp.ezlifesteal.service.BloodMoonEventService;
 import com.skyblockexp.ezlifesteal.service.BloodMoonService;
 import com.skyblockexp.ezlifesteal.service.BountyService;
+import com.skyblockexp.ezlifesteal.service.CombatTagService;
 import com.skyblockexp.ezlifesteal.service.NewcomerProtectionService;
 import com.skyblockexp.ezlifesteal.detector.AdminDetector;
 import com.skyblockexp.ezlifesteal.detector.SmurfDetector;
@@ -224,6 +225,15 @@ public interface PluginAccessor {
     }
 
     default BeaconSpawnService getBeaconSpawnService() {
+        return null;
+    }
+
+    /** The executor for blocking storage work, or {@code null} before storage is running. */
+    default java.util.concurrent.Executor getStorageExecutor() {
+        return null;
+    }
+
+    default CombatTagService getCombatTagService() {
         return null;
     }
 

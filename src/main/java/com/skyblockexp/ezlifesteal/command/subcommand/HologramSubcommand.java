@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import java.util.Locale;
@@ -13,7 +14,8 @@ public class HologramSubcommand implements Subcommand {
     public boolean execute(CommandSender sender, Command command, String label, String[] args,
             LifestealCommand context) {
         if (args.length < 2) {
-            sender.sendMessage("Usage: /" + label + " hologram <place|remove|cleanup>");
+            Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " hologram <place|remove|cleanup>");
             return true;
         }
         final String hologramAction = args[1].toLowerCase(Locale.ROOT);
@@ -85,7 +87,8 @@ public class HologramSubcommand implements Subcommand {
                         radius = Math.max(1.0, Math.min(64.0, radius));
                     }
                     catch (NumberFormatException ignored) {
-                        sender.sendMessage("Usage: /" + label + " hologram cleanup [radius]");
+                        Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " hologram cleanup [radius]");
                         return true;
                     }
                 }
@@ -103,7 +106,8 @@ public class HologramSubcommand implements Subcommand {
                 }
                 return true;
             default:
-                sender.sendMessage("Usage: /" + label + " hologram <place|remove|cleanup>");
+                Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " hologram <place|remove|cleanup>");
                 return true;
         }
     }

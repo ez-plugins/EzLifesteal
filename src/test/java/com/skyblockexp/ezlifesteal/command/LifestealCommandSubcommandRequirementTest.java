@@ -11,14 +11,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LifestealCommandSubcommandRequirementTest {
 
     @Test
-    void nonPlayerWithoutPermissions_noAllowedSubcommands() {
+    void nonPlayerWithoutPermissions_onlyHearts() {
         CommandSender sender = Mockito.mock(CommandSender.class);
         Mockito.when(sender.hasPermission(Mockito.anyString())).thenReturn(false);
 
         List<String> allowed = LifestealCommand.listAllowedSubcommands(sender);
 
         assertNotNull(allowed);
-        assertTrue(allowed.isEmpty(), "Expected no allowed subcommands for non-player without permissions");
+        org.junit.jupiter.api.Assertions.assertEquals(List.of("hearts"), allowed);
     }
 
     @Test

@@ -1,5 +1,8 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import java.util.Map;
+import com.skyblockexp.ezlifesteal.config.Messages;
+import com.skyblockexp.ezlifesteal.config.MessageService;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import com.skyblockexp.ezlifesteal.service.HeartWithdrawService;
@@ -31,8 +34,10 @@ public class WithdrawSubcommand implements Subcommand {
         if (!context.requirePermissionPublic(sender, "lifesteal.withdraw", "lifesteal.admin")) {
             return true;
         }
-        if (args.length > 1) {
-            sender.sendMessage(ChatColor.RED + "Usage: /" + label + " withdraw");
+        final MessageService messages = context.getPluginAccessorPublic().getMessageService();
+        final int count = parseCount(args);
+        if (count <= 0) {
+            Messages.usage(messages, sender, "/" + label + " withdraw [amount]");
             return true;
         }
 
@@ -40,13 +45,15 @@ public class WithdrawSubcommand implements Subcommand {
         final LifestealManager manager = plugin.getLifestealManager();
 
         final HeartWithdrawService.WithdrawResult result = heartWithdrawService.withdraw(player, manager,
-                plugin.getHeartRegistry());
+                plugin.getHeartRegistry(), count);
         switch (result.status()) {
             case SUCCESS -> {
                 plugin.sendHeartStatus(player, result.remainingHearts());
-                player.sendMessage(ChatColor.GRAY + "Withdrew " + ChatColor.RED + "1x " + result.heartId()
-                        + ChatColor.GRAY + " voucher. Remaining hearts: " + ChatColor.RED
-                        + context.formatPublic(result.remainingHearts()));
+                final String remaining = context.formatPublic(result.remainingHearts());
+                Messages.send(messages, player, "withdraw-success",
+                        Map.of("amount", Integer.toString(count), "heart", result.heartId(), "hearts", remaining),
+                        ChatColor.GRAY + "Withdrew " + count + "x " + result.heartId()
+                                + " voucher. Remaining hearts: " + remaining);
             }
             case INSUFFICIENT_HEARTS -> plugin.getMessageService().sendMessage(player, "transfer-insufficient-hearts");
             case PROFILE_NOT_LOADED -> manager.loadProfileAsync(player.getUniqueId())
@@ -57,10 +64,27 @@ public class WithdrawSubcommand implements Subcommand {
                                 context.handleAsyncFailure(player, throwable, "loading withdraw profile"));
                         return null;
                     });
-            case UNAVAILABLE -> player.sendMessage(ChatColor.RED + "Withdraw voucher is currently unavailable.");
+            case UNAVAILABLE -> Messages.send(messages, player, "withdraw-unavailable", Map.of(),
+                    ChatColor.RED + "Withdraw voucher is currently unavailable.");
             default -> {
             }
         }
         return true;
+    }
+
+    /** {@code withdraw [amount]}; returns 0 for anything that is not a whole positive number. */
+    private int parseCount(String[] args) {
+        if (args.length < 2) {
+            return 1;
+        }
+        if (args.length > 2) {
+            return 0;
+        }
+        try {
+            return Math.max(0, Integer.parseInt(args[1]));
+        }
+        catch (NumberFormatException exception) {
+            return 0;
+        }
     }
 }

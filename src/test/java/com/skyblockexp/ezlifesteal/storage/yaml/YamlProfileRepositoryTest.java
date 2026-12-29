@@ -331,4 +331,17 @@ class YamlProfileRepositoryTest {
         configuration.set("hearts", hearts);
         configuration.save(playersDir.resolve(uniqueId + ".yml").toFile());
     }
+
+    @org.junit.jupiter.api.Test
+    void leaderboardFollowsSavesDespiteCachingUnchangedFiles(@org.junit.jupiter.api.io.TempDir java.io.File folder)
+            throws Exception {
+        final YamlProfileRepository repository = new YamlProfileRepository(folder, "players.yml");
+        final java.util.UUID playerId = java.util.UUID.randomUUID();
+        repository.saveProfile(new com.skyblockexp.ezlifesteal.model.LifestealProfile(playerId, 12.0D));
+        org.junit.jupiter.api.Assertions.assertEquals(12.0D, repository.loadTopProfiles(5).get(0).getHearts());
+
+        repository.saveProfile(new com.skyblockexp.ezlifesteal.model.LifestealProfile(playerId, 15.0D));
+
+        org.junit.jupiter.api.Assertions.assertEquals(15.0D, repository.loadTopProfiles(5).get(0).getHearts());
+    }
 }

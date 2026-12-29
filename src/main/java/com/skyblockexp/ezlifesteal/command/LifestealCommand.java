@@ -1,5 +1,9 @@
 package com.skyblockexp.ezlifesteal.command;
 
+import org.bukkit.Bukkit;
+import com.skyblockexp.ezlifesteal.util.SchedulerAdapter;
+import com.skyblockexp.ezlifesteal.config.Messages;
+import com.skyblockexp.ezlifesteal.config.MessageService;
 import com.skyblockexp.ezlifesteal.command.subcommand.AboutSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.AddSubcommand;
 import com.skyblockexp.ezlifesteal.command.subcommand.BanlistSubcommand;
@@ -129,8 +133,16 @@ public class LifestealCommand implements org.bukkit.command.CommandExecutor {
         return getPlayerLookupService();
     }
 
+    /** Runs work on the server thread; storage callbacks arrive on other threads. */
     public Executor getMainThreadExecutor() {
-        return Runnable::run;
+        return task -> {
+            final org.bukkit.plugin.java.JavaPlugin scheduler = getSchedulerPlugin();
+            if (scheduler == null || Bukkit.getServer() == null || Bukkit.isPrimaryThread()) {
+                task.run();
+                return;
+            }
+            SchedulerAdapter.run(scheduler, task);
+        };
     }
 
     public Executor getMainThreadExecutorPublic() {
@@ -143,6 +155,14 @@ public class LifestealCommand implements org.bukkit.command.CommandExecutor {
 
     public String format(Object value) {
         return value == null ? "" : String.valueOf(value);
+    }
+
+    private MessageService messageService() {
+        return plugin == null ? null : plugin.getMessageService();
+    }
+
+    private static String formatHearts(double hearts) {
+        return java.math.BigDecimal.valueOf(hearts).stripTrailingZeros().toPlainString();
     }
 
     public String formatPublic(double value) {
@@ -176,7 +196,8 @@ public class LifestealCommand implements org.bukkit.command.CommandExecutor {
 
     public void sendPlayerNotFound(Object senderObj, Object identifierObj) {
         if (senderObj instanceof CommandSender sender) {
-            sender.sendMessage("Player not found: " + identifierObj);
+            Messages.send(messageService(), sender, "player-not-found",
+                    Map.of("player", String.valueOf(identifierObj)), "Player not found: " + identifierObj);
         }
     }
 
@@ -186,19 +207,27 @@ public class LifestealCommand implements org.bukkit.command.CommandExecutor {
 
     public void sendHeartMessage(Object senderObj, OfflinePlayer target, double hearts) {
         if (senderObj instanceof CommandSender sender) {
-            sender.sendMessage("Hearts: " + hearts);
+            final String name = resolvePlayerName(target, "Unknown");
+            Messages.send(messageService(), sender, "player-hearts",
+                    Map.of("player", name, "hearts", formatHearts(hearts)), name + " has " + formatHearts(hearts)
+                            + " hearts.");
         }
     }
 
     public void handleLookupFailure(Object senderObj, Object identifierObj, Throwable throwable) {
         if (senderObj instanceof CommandSender sender) {
-            sender.sendMessage("Lookup failed for: " + identifierObj);
+            Messages.send(messageService(), sender, "lookup-failed",
+                    Map.of("player", String.valueOf(identifierObj)), "Lookup failed for: " + identifierObj);
         }
     }
 
     public void handleAsyncFailure(Object senderObj, Throwable throwable, String contextMsg) {
         if (senderObj instanceof CommandSender sender) {
-            sender.sendMessage("Async failure while " + contextMsg + ": " + throwable);
+            if (plugin != null && plugin.getLogger() != null) {
+                plugin.getLogger().severe("Failed to " + contextMsg + ": " + throwable);
+            }
+            getMainThreadExecutor().execute(() -> Messages.send(messageService(), sender, "storage-error",
+                    Map.of(), "Failed to contact storage. See console for details."));
         }
     }
 
@@ -218,8 +247,7 @@ public class LifestealCommand implements org.bukkit.command.CommandExecutor {
         registry.register("shop", new ShopSubcommand(), requirement(true));
         registry.register("help", new HelpSubcommand(), requirement(false, "lifesteal.command.base"));
         registry.register("about", new AboutSubcommand(), requirement(true));
-        registry.register("hearts", new HeartsSubcommand(),
-                requirement(false, "lifesteal.manage.view", "lifesteal.admin"));
+        registry.register("hearts", new HeartsSubcommand(), requirement(false));
         registry.register("set", new SetSubcommand(), requirement(false, "lifesteal.manage.modify", "lifesteal.admin"));
         registry.register("add", new AddSubcommand(), requirement(false, "lifesteal.manage.modify", "lifesteal.admin"));
         registry.register("remove", new RemoveSubcommand(),
@@ -263,8 +291,7 @@ public class LifestealCommand implements org.bukkit.command.CommandExecutor {
     private static final Map<String, SubcommandRequirement> DEFAULT_REQUIREMENTS = Map.ofEntries(
             Map.entry("help", new SubcommandRequirement(false, List.of("lifesteal.command.base"), null)),
             Map.entry("about", new SubcommandRequirement(true, Collections.emptyList(), null)),
-            Map.entry("hearts",
-                    new SubcommandRequirement(false, List.of("lifesteal.manage.view", "lifesteal.admin"), null)),
+            Map.entry("hearts", new SubcommandRequirement(false, Collections.emptyList(), null)),
             Map.entry("shop", new SubcommandRequirement(true, Collections.emptyList(), null)),
             Map.entry("transfer",
                     new SubcommandRequirement(true, List.of("lifesteal.transfer", "lifesteal.admin"), null)),
@@ -355,7 +382,8 @@ public class LifestealCommand implements org.bukkit.command.CommandExecutor {
         final String subcommandName = args[0].toLowerCase(Locale.ROOT);
         final Subcommand subcommand = subcommandRegistry.resolve(subcommandName).orElse(null);
         if (subcommand == null) {
-            sender.sendMessage("Unknown subcommand: " + subcommandName);
+            Messages.send(messageService(), sender, "unknown-subcommand", Map.of("command", subcommandName),
+                    "Unknown subcommand: " + subcommandName);
             return true;
         }
 

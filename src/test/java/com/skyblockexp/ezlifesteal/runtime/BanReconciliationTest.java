@@ -36,6 +36,7 @@ class BanReconciliationTest {
         Logger logger = mock(Logger.class);
         EzLifestealPlugin plugin = mock(EzLifestealPlugin.class);
         when(plugin.getLogger()).thenReturn(logger);
+        when(plugin.getName()).thenReturn("EzLifesteal");
         DefaultPluginRuntimeServices services = new DefaultPluginRuntimeServices(plugin, new Registry());
 
         BanRepository repository = mock(BanRepository.class);
@@ -73,6 +74,7 @@ class BanReconciliationTest {
     void importRuntimeBansSkipsWhenRepositoryAlreadyContainsBan() throws Exception {
         EzLifestealPlugin plugin = mock(EzLifestealPlugin.class);
         when(plugin.getLogger()).thenReturn(Logger.getLogger("test"));
+        when(plugin.getName()).thenReturn("EzLifesteal");
         DefaultPluginRuntimeServices services = new DefaultPluginRuntimeServices(plugin, new Registry());
 
         BanRepository repository = mock(BanRepository.class);
@@ -110,6 +112,7 @@ class BanReconciliationTest {
         Logger logger = mock(Logger.class);
         EzLifestealPlugin plugin = mock(EzLifestealPlugin.class);
         when(plugin.getLogger()).thenReturn(logger);
+        when(plugin.getName()).thenReturn("EzLifesteal");
         DefaultPluginRuntimeServices services = new DefaultPluginRuntimeServices(plugin, new Registry());
 
         BanRepository repository = mock(BanRepository.class);
@@ -132,6 +135,7 @@ class BanReconciliationTest {
     void importsRuntimeBansWhenMissingFromRepository() throws Exception {
         EzLifestealPlugin plugin = mock(EzLifestealPlugin.class);
         when(plugin.getLogger()).thenReturn(Logger.getLogger("test"));
+        when(plugin.getName()).thenReturn("EzLifesteal");
         DefaultPluginRuntimeServices services = new DefaultPluginRuntimeServices(plugin, new Registry());
 
         BanRepository repository = mock(BanRepository.class);
@@ -167,6 +171,7 @@ class BanReconciliationTest {
     void reconcileRuntimeBansSyncsPardonsFromBukkit() throws Exception {
         EzLifestealPlugin plugin = mock(EzLifestealPlugin.class);
         when(plugin.getLogger()).thenReturn(Logger.getLogger("test"));
+        when(plugin.getName()).thenReturn("EzLifesteal");
         DefaultPluginRuntimeServices services = new DefaultPluginRuntimeServices(plugin, new Registry());
 
         BanRepository repository = mock(BanRepository.class);

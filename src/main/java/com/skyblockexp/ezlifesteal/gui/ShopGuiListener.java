@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.gui;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
 import com.skyblockexp.ezlifesteal.compat.AdapterSupport;
 import com.skyblockexp.ezlifesteal.compat.ShopPersistentKeys;
 import com.skyblockexp.ezlifesteal.heart.Heart;
@@ -98,31 +99,25 @@ public class ShopGuiListener implements Listener {
         final var plugin = menu.plugin;
         final var player = menu.viewer;
         if (invalidPrice || !Double.isFinite(price) || price < 0.0) {
-            player
-                    .sendMessage(plugin.getMessageService().getPrefix() + "This item has an invalid price and cannot be"
-                            + " purchased.");
+            tell(menu, "shop-invalid-price", "", "This item has an invalid price and cannot be purchased.");
             return;
         }
         final double chargeAmount = roundCurrency(price);
         final Economy economy = plugin.getEconomy().orElse(null);
         if (economy == null) {
-            player
-                    .sendMessage(plugin.getMessageService().getPrefix() + "Currency support is unavailable on this"
-                            + " server.");
+            tell(menu, "shop-no-economy", "", "Currency support is unavailable on this server.");
             return;
         }
         try {
             if (!economy.has(player, chargeAmount)) {
-                player.sendMessage(plugin.getMessageService().getPrefix()
-                        + "You do not have enough funds to purchase this item. Price: "
-                        + NumberFormatUtil.formatCompact(chargeAmount) + ".");
+                tell(menu, "shop-insufficient-funds", NumberFormatUtil.formatCompact(chargeAmount),
+                        "You do not have enough funds to purchase this item. Price: "
+                                + NumberFormatUtil.formatCompact(chargeAmount) + ".");
                 return;
             }
         }
         catch (Throwable throwable) {
-            player
-                    .sendMessage(plugin.getMessageService().getPrefix() + "Currency support is unavailable on this"
-                            + " server.");
+            tell(menu, "shop-no-economy", "", "Currency support is unavailable on this server.");
             return;
         }
         final var r = economy.withdrawPlayer(player, chargeAmount);
@@ -135,8 +130,7 @@ public class ShopGuiListener implements Listener {
                 if (!leftover.isEmpty()) {
                     AdapterSupport.dropItemLeftoversAtPlayer(plugin, player, leftover);
                 }
-                player.sendMessage(plugin.getMessageService().getPrefix()
-                        + "Purchase successful for " + NumberFormatUtil.formatCompact(chargeAmount) + ".");
+                tell(menu, "shop-purchased", NumberFormatUtil.formatCompact(chargeAmount), "Purchase successful for " + NumberFormatUtil.formatCompact(chargeAmount) + ".");
                 if (commands != null && !commands.isEmpty()) {
                     {
                     }
@@ -152,13 +146,18 @@ public class ShopGuiListener implements Listener {
                 }
             }
             else {
-                player.sendMessage(plugin.getMessageService().getPrefix() + "This item is no longer available.");
+                tell(menu, "shop-item-unavailable", "", "This item is no longer available.");
             }
         }
         else {
-            player.sendMessage(plugin.getMessageService().getPrefix()
-                    + "Failed to withdraw funds for purchase of " + NumberFormatUtil.formatCompact(chargeAmount) + ".");
+            tell(menu, "shop-payment-failed", NumberFormatUtil.formatCompact(chargeAmount), "Failed to withdraw funds for purchase of "
+                    + NumberFormatUtil.formatCompact(chargeAmount) + ".");
         }
+    }
+
+    private void tell(ShopMenu menu, String key, String price, String fallback) {
+        Messages.send(menu.plugin.getMessageService(), menu.viewer, key, java.util.Map.of("price", price),
+                menu.plugin.getMessageService().getPrefix() + fallback);
     }
 
     private double roundCurrency(double value) {

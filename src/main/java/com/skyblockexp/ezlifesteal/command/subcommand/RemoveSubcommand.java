@@ -1,5 +1,8 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
+import com.skyblockexp.ezlifesteal.util.HeartAmounts;
+import com.skyblockexp.ezlifesteal.compat.AdapterSupport;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import com.skyblockexp.ezlifesteal.service.LifestealManager;
@@ -19,12 +22,13 @@ public class RemoveSubcommand implements Subcommand {
             return true;
         }
         if (args.length < 3) {
-            sender.sendMessage("Usage: /" + label + " remove <player> <hearts>");
+            Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " remove <player> <hearts>");
             return true;
         }
         final double removeAmount;
         try {
-            removeAmount = Double.parseDouble(args[2]);
+            removeAmount = HeartAmounts.parse(args[2]);
         }
         catch (NumberFormatException exception) {
             context.getPluginAccessorPublic().getMessageService().sendMessage(sender, "modify-invalid-amount");
@@ -48,6 +52,10 @@ public class RemoveSubcommand implements Subcommand {
                     }
                     final UUID uuid = optionalUuid.get();
                     final OfflinePlayer removeTarget = Bukkit.getOfflinePlayer(uuid);
+                    if (!AdminTargets.isKnown(removeTarget)) {
+                        context.sendPlayerNotFoundPublic(sender, lookupTarget);
+                        return;
+                    }
                     removeManager.loadProfileAsync(uuid).whenComplete((profile, throwable) -> {
                         if (throwable != null) {
                             context.handleAsyncFailure(sender, throwable, "load profile for remove command");
@@ -57,13 +65,16 @@ public class RemoveSubcommand implements Subcommand {
                         profile.removeHearts(finalRemoveAmount, removeManager.getMinHearts());
                         final double after = profile.getHearts();
                         final double removed = Math.max(0.0, before - after);
-                        removeManager.saveProfileAsync(profile);
+                        AdminTargets.releaseIfOffline(removeManager, removeTarget, uuid,
+                                removeManager.saveProfileAsync(profile));
                         final Runnable uiTask = () -> {
                             if (removeTarget.isOnline()) {
                                 final Player online = removeTarget.getPlayer();
                                 if (online != null) {
-                                    removeManager.applyHearts(online, profile);
-                                    plugin.sendHeartStatus(online, profile.getHearts());
+                                    AdapterSupport.runForPlayer(plugin.getPlugin(), online, () -> {
+                                        removeManager.applyHearts(online, profile);
+                                        plugin.sendHeartStatus(online, profile.getHearts());
+                                    });
                                 }
                             }
                             plugin.getMessageService().sendMessage(sender, "remove-hearts", Map.of(

@@ -1,5 +1,8 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
+import com.skyblockexp.ezlifesteal.util.HeartAmounts;
+import com.skyblockexp.ezlifesteal.compat.AdapterSupport;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import com.skyblockexp.ezlifesteal.service.LifestealManager;
@@ -19,12 +22,13 @@ public class SetSubcommand implements Subcommand {
             return true;
         }
         if (args.length < 3) {
-            sender.sendMessage("Usage: /" + label + " set <player> <hearts>");
+            Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " set <player> <hearts>");
             return true;
         }
         double hearts;
         try {
-            hearts = Double.parseDouble(args[2]);
+            hearts = HeartAmounts.parse(args[2]);
         }
         catch (NumberFormatException exception) {
             context.getPluginAccessorPublic().getMessageService().sendMessage(sender, "set-invalid-amount");
@@ -44,6 +48,10 @@ public class SetSubcommand implements Subcommand {
                     }
                     final UUID uuid = optionalUuid.get();
                     final OfflinePlayer setTarget = Bukkit.getOfflinePlayer(uuid);
+                    if (!AdminTargets.isKnown(setTarget)) {
+                        context.sendPlayerNotFoundPublic(sender, lookupTarget);
+                        return;
+                    }
                     setManager.loadProfileAsync(uuid).whenComplete((profileToUpdate, throwable) -> {
                         if (throwable != null) {
                             plugin.getLogger()
@@ -53,13 +61,16 @@ public class SetSubcommand implements Subcommand {
                             return;
                         }
                         profileToUpdate.setHearts(finalHearts);
-                        setManager.saveProfileAsync(profileToUpdate);
+                        AdminTargets.releaseIfOffline(setManager, setTarget, uuid,
+                                setManager.saveProfileAsync(profileToUpdate));
                         final Runnable uiTask = () -> {
                             if (setTarget.isOnline()) {
                                 final Player online = setTarget.getPlayer();
                                 if (online != null) {
-                                    setManager.applyHearts(online, profileToUpdate);
-                                    plugin.sendHeartStatus(online, profileToUpdate.getHearts());
+                                    AdapterSupport.runForPlayer(plugin.getPlugin(), online, () -> {
+                                        setManager.applyHearts(online, profileToUpdate);
+                                        plugin.sendHeartStatus(online, profileToUpdate.getHearts());
+                                    });
                                 }
                             }
                             plugin.getMessageService().sendMessage(sender, "set-hearts", Map.of(

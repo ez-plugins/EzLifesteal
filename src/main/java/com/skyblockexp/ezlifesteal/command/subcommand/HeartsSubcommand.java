@@ -1,5 +1,6 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import com.skyblockexp.ezlifesteal.service.LifestealManager;
@@ -17,10 +18,8 @@ public class HeartsSubcommand implements Subcommand {
         // If no player target provided and sender is a player, show self hearts.
         if (args.length < 2) {
             if (!(sender instanceof org.bukkit.entity.Player player)) {
-                sender.sendMessage("Usage: /" + label + " hearts <player>");
-                return true;
-            }
-            if (!context.requirePermissionPublic(sender, "lifesteal.manage.view", "lifesteal.admin")) {
+                Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " hearts <player>");
                 return true;
             }
             final PluginAccessor plugin = context.getPluginAccessorPublic();
@@ -59,8 +58,12 @@ public class HeartsSubcommand implements Subcommand {
                                                     .sendMessage(sender, "storage-error"));
                                     return;
                                 }
-                                context.getMainThreadExecutorPublic()
-                                        .execute(() -> context.sendHeartMessage(sender, target, profile.getHearts()));
+                                context.getMainThreadExecutorPublic().execute(() -> {
+                                    context.sendHeartMessage(sender, target, profile.getHearts());
+                                    if (!target.isOnline()) {
+                                        manager.unloadIfClean(uuid);
+                                    }
+                                });
                             })
                     );
                 }, context.getMainThreadExecutorPublic())

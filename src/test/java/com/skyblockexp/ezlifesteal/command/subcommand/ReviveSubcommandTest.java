@@ -73,6 +73,7 @@ class ReviveSubcommandTest {
         CommandSender sender = mock(CommandSender.class);
 
         when(context.requirePermissionPublic(any(), anyString(), any())).thenReturn(true);
+        when(context.getPluginAccessorPublic()).thenReturn(mock(PluginAccessor.class));
 
         new ReviveSubcommand().execute(sender, null, "lifesteal", new String[]{"revive"}, context);
 
@@ -103,9 +104,11 @@ class ReviveSubcommandTest {
         when(plugin.getMessageService()).thenReturn(messageService);
         when(plugin.getBanAdapter()).thenReturn(banAdapter);
         when(manager.getDefaultHearts()).thenReturn(6.0);
+        when(manager.getMinHearts()).thenReturn(1.0);
         when(lookup.lookupUniqueId("target")).thenReturn(CompletableFuture.completedFuture(Optional.of(targetId)));
         when(manager.loadProfileAsync(targetId)).thenReturn(CompletableFuture.completedFuture(profile));
         when(offline.isOnline()).thenReturn(false);
+        when(offline.hasPlayedBefore()).thenReturn(true);
         when(offline.getUniqueId()).thenReturn(targetId);
 
         try (MockedStatic<Bukkit> mocked = mockStatic(Bukkit.class)) {
@@ -148,9 +151,11 @@ class ReviveSubcommandTest {
         when(plugin.getBanRepository()).thenReturn(banRepository);
         when(plugin.getLogger()).thenReturn(logger);
         when(manager.getDefaultHearts()).thenReturn(6.0);
+        when(manager.getMinHearts()).thenReturn(1.0);
         when(lookup.lookupUniqueId("target")).thenReturn(CompletableFuture.completedFuture(Optional.of(targetId)));
         when(manager.loadProfileAsync(targetId)).thenReturn(CompletableFuture.completedFuture(profile));
         when(offline.isOnline()).thenReturn(false);
+        when(offline.hasPlayedBefore()).thenReturn(true);
         when(offline.getUniqueId()).thenReturn(targetId);
         org.mockito.Mockito.doThrow(new StorageException("db down")).when(banRepository).removeBan(targetId);
 

@@ -223,6 +223,10 @@ public final class DefaultPluginRuntimeServices {
 
     private ListenerService listenerService;
 
+    public com.skyblockexp.ezlifesteal.service.CombatTagService getCombatTagService() {
+        return listenerService == null ? null : listenerService.getCombatTagService();
+    }
+
     private KillStreakParsingService killStreakParsingService;
 
     private GameplayParsingService gameplayParsingService;
@@ -980,6 +984,9 @@ public final class DefaultPluginRuntimeServices {
             }
             final String playerName = entry.getPlayerName();
             if (playerName == null || playerName.isBlank()) {
+                continue;
+            }
+            if (!Objects.equals(plugin.getName(), entry.getSource())) {
                 continue;
             }
             try {

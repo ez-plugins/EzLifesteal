@@ -1,5 +1,8 @@
 package com.skyblockexp.ezlifesteal.command.subcommand;
 
+import com.skyblockexp.ezlifesteal.config.Messages;
+import com.skyblockexp.ezlifesteal.util.HeartAmounts;
+import com.skyblockexp.ezlifesteal.compat.AdapterSupport;
 import com.skyblockexp.ezlifesteal.command.LifestealCommand;
 import com.skyblockexp.ezlifesteal.runtime.PluginAccessor;
 import com.skyblockexp.ezlifesteal.service.LifestealManager;
@@ -19,12 +22,13 @@ public class AddSubcommand implements Subcommand {
             return true;
         }
         if (args.length < 3) {
-            sender.sendMessage("Usage: /" + label + " add <player> <hearts>");
+            Messages.usage(context.getPluginAccessorPublic().getMessageService(), sender,
+                    "/" + label + " add <player> <hearts>");
             return true;
         }
         final double addAmount;
         try {
-            addAmount = Double.parseDouble(args[2]);
+            addAmount = HeartAmounts.parse(args[2]);
         }
         catch (NumberFormatException exception) {
             context.getPluginAccessorPublic().getMessageService().sendMessage(sender, "modify-invalid-amount");
@@ -48,6 +52,10 @@ public class AddSubcommand implements Subcommand {
                     }
                     final UUID uuid = optionalUuid.get();
                     final OfflinePlayer addTarget = Bukkit.getOfflinePlayer(uuid);
+                    if (!AdminTargets.isKnown(addTarget)) {
+                        context.sendPlayerNotFoundPublic(sender, lookupTarget);
+                        return;
+                    }
                     addManager.loadProfileAsync(uuid).whenComplete((profile, throwable) -> {
                         if (throwable != null) {
                             context.handleAsyncFailure(sender, throwable, "load profile for add command");
@@ -57,11 +65,16 @@ public class AddSubcommand implements Subcommand {
                         profile.addHearts(finalAddAmount, addManager.getMaxHearts());
                         final double after = profile.getHearts();
                         final double applied = Math.max(0.0, after - before);
-                        addManager.saveProfileAsync(profile);
+                        AdminTargets.releaseIfOffline(addManager, addTarget, uuid,
+                                addManager.saveProfileAsync(profile));
                         final Runnable uiTask = () -> {
                             if (addTarget.isOnline()) {
                                 final Player p = addTarget.getPlayer();
                                 if (p != null) {
+                                    AdapterSupport.runForPlayer(plugin.getPlugin(), p, () -> {
+                                        addManager.applyHearts(p, profile);
+                                        plugin.sendHeartStatus(p, profile.getHearts());
+                                    });
                                     plugin.getMessageService().sendMessage(p, "receive-add-hearts", Map.of(
                                             "player", p.getName(),
                                             "amount", context.formatPublic(applied),
