@@ -10,6 +10,10 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 
 ## [Unreleased]
 
+---
+
+## [1.6.0] - 2026-12-29
+
 ### Changed
 
 - **Heart transfers are now off by default.** Set `transfer.enabled: true` in `lifesteal-core.yml` to keep them; upgraded
