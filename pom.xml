@@ -29,7 +29,7 @@
         <worldguard.version>7.0.22</worldguard.version>
         <worldedit.version>7.4.6</worldedit.version>
         <mockbukkit.artifactId>mockbukkit-v1.21</mockbukkit.artifactId>
-        <mockbukkit.version>4.110.0</mockbukkit.version>
+        <mockbukkit.version>4.116.3</mockbukkit.version>
         <jar.version.hyphenated>${project.version}</jar.version.hyphenated>
         <junit.version>6.0.3</junit.version>
         <mockito.version>5.25.0</mockito.version>
