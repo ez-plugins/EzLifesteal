@@ -75,7 +75,7 @@ These subcommands manage both whitelisted beacon blocks and plugin-spawned beaco
 | `/lifesteal beacon remove` | Remove the beacon block you are looking at from the whitelist. | `lifesteal.manage.modify` |
 | `/lifesteal beacon list` | List all whitelisted beacon blocks and revive beacon settings. | `lifesteal.manage.modify` |
 | `/lifesteal beacon clear` | Clear all whitelisted beacon blocks. | `lifesteal.manage.modify` |
-| `/lifesteal beacon spawn [x y z]` | Spawn a beacon block. Uses `random-spawn` bounds from config if no coordinates are given. | `lifesteal.manage.modify` |
+| `/lifesteal beacon spawn [world x y z]` | Spawn a beacon block. Uses `random-spawn` bounds from config if no coordinates are given. | `lifesteal.manage.modify` |
 | `/lifesteal beacon despawn <id\|all>` | Despawn a tracked spawned beacon by ID, or `all` to remove every active beacon. | `lifesteal.manage.modify` |
 | `/lifesteal beacon spawns` | List all currently active plugin-spawned beacons and their status. | `lifesteal.manage.modify` |
 
