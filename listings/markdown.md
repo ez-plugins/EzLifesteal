@@ -130,3 +130,7 @@ Yes. A teammate uses a revive voucher at a beacon.
 Yes. Apply the casual preset with `/lifesteal preset casual confirm`, or turn bans off in lifesteal-core.yml.
 
 [Commands](https://github.com/ez-plugins/EzLifesteal/blob/main/docs/commands.md) · [Permissions](https://github.com/ez-plugins/EzLifesteal/blob/main/docs/permissions.md) · [Configuration](https://github.com/ez-plugins/EzLifesteal/blob/main/docs/configuration.md) · [Discord](https://discord.gg/yWP95XfmBS)
+
+[![Get EzLifesteal release pings on Discord](https://raw.githubusercontent.com/ez-plugins/EzLifesteal/main/listings/images/discord-pings-button.png)](https://discord.gg/yWP95XfmBS)
+
+Only want EzLifesteal release news? Join the Discord and pick the EzLifesteal role under Channels & Roles. Releases ping that role instead of everyone.

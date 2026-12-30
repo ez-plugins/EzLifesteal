@@ -202,6 +202,9 @@ jobs:
       - name: Post Discord notification
         env:
           DISCORD_WEBHOOK: ${{ secrets.EZLIFESTEAL_RELEASE_DISCORD_WEBHOOK }}
+          # Role ID of the "EzLifesteal Tester" role on the Discord server (repo variable, not secret).
+          # When unset, the release is posted without pinging anyone.
+          DISCORD_ROLE_ID: ${{ vars.EZLIFESTEAL_DISCORD_ROLE_ID }}
         run: |
           REPO="${{ github.repository }}"
           VERSION="${{ steps.meta.outputs.version }}"
@@ -216,7 +219,10 @@ jobs:
             --arg gh_url "$GH_URL" \
             --arg modrinth_url "$MODRINTH_URL" \
             --arg changelog "$CHANGELOG" \
+            --arg role "$DISCORD_ROLE_ID" \
             '{
+              content: (if $role != "" then "<@&" + $role + ">" else null end),
+              allowed_mentions: { parse: [], roles: (if $role != "" then [$role] else [] end) },
               embeds: [{
                 title: ("🚀 EzLifesteal " + $version + " — Stable Release"),
                 url: $gh_url,
