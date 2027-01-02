@@ -7,7 +7,7 @@
 [![Java](https://img.shields.io/badge/Java-21%20%7C%2025-orange?logo=openjdk)](https://adoptium.net/)
 [![License](https://img.shields.io/github/license/ez-plugins/EzLifesteal)](LICENSE)
 
-**Current release (1.6.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Minecraft 1.20.x and older are not supported by this release.
+**Current release (1.6.1):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Minecraft 1.20.x and older are not supported by this release.
 
 EzLifesteal is a free, open-source **Minecraft Lifesteal plugin** for Paper, Purpur and Folia servers. It gives server owners full control over heart gain/loss, progression, anti-abuse systems, seasonal resets, and monetization-friendly options while staying lightweight and configurable.
 

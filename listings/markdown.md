@@ -1,4 +1,4 @@
-**Current release (1.6.0):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Older Minecraft versions listed on this project belong to old releases.
+**Current release (1.6.1):** Paper, Purpur or Folia on Minecraft **1.21–1.21.11** (Java 21) or **26.1–26.4.1** (Java 25). Older Minecraft versions listed on this project belong to old releases.
 
 **EzLifesteal is a free, open-source Minecraft Lifesteal plugin** for Paper, Purpur and Folia servers. Kill a player and you take their heart; die and you lose one; run out and you are eliminated until a teammate revives you. Players need no client mods.
 
