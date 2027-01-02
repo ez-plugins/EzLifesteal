@@ -139,11 +139,12 @@ class YamlProfileRepositoryTest {
 
         UUID negativeId = UUID.randomUUID();
         writePlayerFile(playersDir.toPath(), negativeId, -5.0D);
-        assertEquals(1.0D, repository.loadProfile(negativeId).orElseThrow().getHearts());
+        assertEquals(0.0D, repository.loadProfile(negativeId).orElseThrow().getHearts());
 
         UUID highId = UUID.randomUUID();
         writePlayerFile(playersDir.toPath(), highId, 999.0D);
-        assertEquals(40.0D, repository.loadProfile(highId).orElseThrow().getHearts());
+        // The configured maximum is applied by LifestealManager, so storage keeps values above 40.
+        assertEquals(999.0D, repository.loadProfile(highId).orElseThrow().getHearts());
     }
 
     @Test
@@ -196,10 +197,10 @@ class YamlProfileRepositoryTest {
 
         List<LifestealProfile> profiles = repository.loadTopProfiles(10);
         assertEquals(4, profiles.size());
-        assertEquals(40.0D, profiles.get(0).getHearts());
+        assertEquals(999.0D, profiles.get(0).getHearts());
         assertEquals(10.0D, profiles.get(1).getHearts());
         assertEquals(10.0D, profiles.get(2).getHearts());
-        assertEquals(1.0D, profiles.get(3).getHearts());
+        assertEquals(0.0D, profiles.get(3).getHearts());
     }
 
     @Test

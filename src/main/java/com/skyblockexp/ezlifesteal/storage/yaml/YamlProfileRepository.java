@@ -51,8 +51,14 @@ public class YamlProfileRepository implements ProfileRepository {
     private final FileMoveStrategy fileMoveStrategy;
 
 
+    /**
+     * Only rejects negative and non-finite values: the configured heart limits are applied by LifestealManager.
+     *
+     * @param directory one file per player
+     * @param legacyFileName old single-file store
+     */
     public YamlProfileRepository(File directory, String legacyFileName) {
-        this(directory, legacyFileName, 1.0D, 10.0D, 40.0D, new NioFileMoveStrategy());
+        this(directory, legacyFileName, 0.0D, 10.0D, Double.MAX_VALUE, new NioFileMoveStrategy());
     }
 
     public YamlProfileRepository(File directory,

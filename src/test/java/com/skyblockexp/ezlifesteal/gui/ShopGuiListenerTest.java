@@ -5,6 +5,7 @@ import com.skyblockexp.ezlifesteal.config.MessageService;
 import com.skyblockexp.ezlifesteal.heart.Heart;
 import com.skyblockexp.ezlifesteal.heart.HeartRegistry;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
@@ -61,7 +62,7 @@ class ShopGuiListenerTest {
         when(plugin.getEconomy()).thenReturn(Optional.of(economy));
         when(economy.has(player, 50.0)).thenReturn(false);
 
-        InventoryClickEvent event = mockShopClick(plugin, player, purchaseItem("basic", 50.0, 1));
+        InventoryClickEvent event = mockShopClick(plugin, player, shopOffer("basic", 50.0, 1));
 
         listener.onInventoryClick(event);
 
@@ -77,7 +78,7 @@ class ShopGuiListenerTest {
         Economy economy = mock(Economy.class);
         when(plugin.getEconomy()).thenReturn(Optional.of(economy));
 
-        InventoryClickEvent zeroBalanceEvent = mockShopClick(plugin, player, purchaseItem("basic", 50.0, 1));
+        InventoryClickEvent zeroBalanceEvent = mockShopClick(plugin, player, shopOffer("basic", 50.0, 1));
         when(economy.has(player, 50.0)).thenReturn(false);
         listener.onInventoryClick(zeroBalanceEvent);
         verify(economy).has(player, 50.0);
@@ -98,7 +99,7 @@ class ShopGuiListenerTest {
         when(player.getInventory()).thenReturn(inventory);
         when(inventory.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>());
 
-        InventoryClickEvent exactBalanceEvent = mockShopClick(plugin, player, purchaseItem("basic", 50.0, 1));
+        InventoryClickEvent exactBalanceEvent = mockShopClick(plugin, player, shopOffer("basic", 50.0, 1));
         listener.onInventoryClick(exactBalanceEvent);
         verify(economy).has(player, 50.0);
         verify(economy).withdrawPlayer(player, 50.0);
@@ -106,7 +107,7 @@ class ShopGuiListenerTest {
         reset(player, economy);
         when(plugin.getEconomy()).thenReturn(Optional.of(economy));
         when(economy.has(player, 50.0)).thenReturn(false);
-        InventoryClickEvent insufficientBalanceEvent = mockShopClick(plugin, player, purchaseItem("basic", 50.0, 1));
+        InventoryClickEvent insufficientBalanceEvent = mockShopClick(plugin, player, shopOffer("basic", 50.0, 1));
         listener.onInventoryClick(insufficientBalanceEvent);
         verify(player).sendMessage("[EZ] You do not have enough funds to purchase this item. Price: 50.");
         verify(economy, never()).withdrawPlayer(player, 50.0);
@@ -134,7 +135,7 @@ class ShopGuiListenerTest {
         when(player.getInventory()).thenReturn(inventory);
         when(inventory.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>());
 
-        InventoryClickEvent event = mockShopClick(plugin, player, purchaseItem("basic", 75.0, 3));
+        InventoryClickEvent event = mockShopClick(plugin, player, shopOffer("basic", 75.0, 3));
 
         listener.onInventoryClick(event);
 
@@ -155,7 +156,7 @@ class ShopGuiListenerTest {
         Economy economy = mock(Economy.class);
         when(plugin.getEconomy()).thenReturn(Optional.of(economy));
 
-        InventoryClickEvent noFundsEvent = mockShopClick(plugin, player, purchaseItem("basic", 200.0, 1));
+        InventoryClickEvent noFundsEvent = mockShopClick(plugin, player, shopOffer("basic", 200.0, 1));
         when(economy.has(player, 200.0)).thenReturn(false);
 
         listener.onInventoryClick(noFundsEvent);
@@ -178,7 +179,7 @@ class ShopGuiListenerTest {
         when(player.getInventory()).thenReturn(inventory);
         when(inventory.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>());
 
-        InventoryClickEvent invalidItemEvent = mockShopClick(plugin, player, purchaseItem("missing-heart", 125.0, 1));
+        InventoryClickEvent invalidItemEvent = mockShopClick(plugin, player, shopOffer("missing-heart", 125.0, 1));
 
         listener.onInventoryClick(invalidItemEvent);
 
@@ -193,7 +194,7 @@ class ShopGuiListenerTest {
         Economy economy = mock(Economy.class);
         when(plugin.getEconomy()).thenReturn(Optional.of(economy));
 
-        InventoryClickEvent negativePriceEvent = mockShopClick(plugin, player, purchaseItem("basic", -1.0, 1));
+        InventoryClickEvent negativePriceEvent = mockShopClick(plugin, player, shopOffer("basic", -1.0, 1));
         listener.onInventoryClick(negativePriceEvent);
         verify(player).sendMessage("[EZ] This item has an invalid price and cannot be purchased.");
         verify(economy, never()).has(any(Player.class), anyDouble());
@@ -202,7 +203,7 @@ class ShopGuiListenerTest {
         reset(player, economy);
         when(plugin.getEconomy()).thenReturn(Optional.of(economy));
         InventoryClickEvent invalidPriceEvent = mockShopClick(plugin, player,
-                purchaseItemWithRawPrice("basic", "NaN??", 1));
+                shopOffer("basic", "NaN", 1));
         listener.onInventoryClick(invalidPriceEvent);
         verify(player).sendMessage("[EZ] This item has an invalid price and cannot be purchased.");
         verify(economy, never()).has(any(Player.class), anyDouble());
@@ -217,75 +218,55 @@ class ShopGuiListenerTest {
         when(plugin.getEconomy()).thenReturn(Optional.of(economy));
         when(economy.has(player, 30.0)).thenThrow(new IllegalStateException("provider unloaded"));
 
-        InventoryClickEvent event = mockShopClick(plugin, player, purchaseItem("basic", 30.0, 1));
+        InventoryClickEvent event = mockShopClick(plugin, player, shopOffer("basic", 30.0, 1));
         listener.onInventoryClick(event);
 
         verify(player).sendMessage("[EZ] Currency support is unavailable on this server.");
         verify(economy, never()).withdrawPlayer(any(Player.class), anyDouble());
     }
 
+    /** Regression: lore on any item clicked while the shop was open could run console commands. */
     @Test
-    void malformedLoreLinesAreHandledSafelyWithoutExecutingCommands() {
+    void forgedItemInThePlayersOwnInventoryDoesNothing() {
+        assertForgedClickIsIgnored(9);
+    }
+
+    @Test
+    void forgedItemInAnUnlistedShopSlotDoesNothing() {
+        assertForgedClickIsIgnored(1);
+    }
+
+    @Test
+    void clickedItemCannotChangeTheOfferOfItsSlot() {
         EzLifestealPlugin plugin = basePluginWithShopConfig();
         Player player = basePlayer();
         Economy economy = mock(Economy.class);
         when(plugin.getEconomy()).thenReturn(Optional.of(economy));
+        InventoryClickEvent event = mockShopClick(plugin, player, shopOffer("basic", 40.0, 1));
+        when(event.getCurrentItem()).thenReturn(forgedItem());
+
+        listener.onInventoryClick(event);
+
+        verify(economy).has(player, 40.0);
+    }
+
+    private void assertForgedClickIsIgnored(int rawSlot) {
+        EzLifestealPlugin plugin = basePluginWithShopConfig();
+        Player player = basePlayer();
+        Economy economy = mock(Economy.class);
+        when(plugin.getEconomy()).thenReturn(Optional.of(economy));
+        InventoryClickEvent event = mockShopClick(plugin, player, shopOffer("basic", 40.0, 1));
+        when(event.getRawSlot()).thenReturn(rawSlot);
+        when(event.getCurrentItem()).thenReturn(forgedItem());
 
         try (org.mockito.MockedStatic<Bukkit> mockedBukkit = mockStatic(Bukkit.class, CALLS_REAL_METHODS)) {
-            mockedBukkit.when(Bukkit::getConsoleSender).thenReturn(server.getConsoleSender());
+            listener.onInventoryClick(event);
 
-            InventoryClickEvent invalidPriceEvent = mockShopClick(
-                    plugin,
-                    player,
-                    purchaseItemWithLore("§7shop-id:basic", "§7shop-price:not-a-number", "§7shop-qty:1",
-                            "§7shop-cmds:say bad")
-            );
-            listener.onInventoryClick(invalidPriceEvent);
-            verify(player).sendMessage("[EZ] This item has an invalid price and cannot be purchased.");
-            verify(economy, never()).has(any(Player.class), anyDouble());
-            verify(economy, never()).withdrawPlayer(any(Player.class), anyDouble());
-            mockedBukkit.verify(() -> Bukkit.dispatchCommand(any(), anyString()), never());
-
-            reset(player, economy);
-            when(plugin.getEconomy()).thenReturn(Optional.of(economy));
-            when(economy.has(player, 10.0)).thenReturn(true);
-            when(economy.withdrawPlayer(player, 10.0)).thenReturn(
-                    new EconomyResponse(10.0, 0.0, EconomyResponse.ResponseType.SUCCESS, null)
-            );
-            Heart heart = mock(Heart.class);
-            when(heart.createItemStack()).thenReturn(new ItemStack(Material.NETHER_STAR));
-            HeartRegistry registry = mock(HeartRegistry.class);
-            when(registry.getById("basic")).thenReturn(heart);
-            when(plugin.getHeartRegistry()).thenReturn(registry);
-            PlayerInventory inventory = mock(PlayerInventory.class);
-            when(player.getInventory()).thenReturn(inventory);
-            when(inventory.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>());
-
-            InventoryClickEvent invalidQuantityAndBlankCommandEvent = mockShopClick(
-                    plugin,
-                    player,
-                    purchaseItemWithLore("§7shop-id:basic", "§7shop-price:10.0", "§7shop-qty:not-an-int",
-                            "§7shop-cmds:  ")
-            );
-            listener.onInventoryClick(invalidQuantityAndBlankCommandEvent);
-            verify(economy).has(player, 10.0);
-            verify(economy).withdrawPlayer(player, 10.0);
-            verify(player).sendMessage("[EZ] Purchase successful for 10.");
-            mockedBukkit.verify(() -> Bukkit.dispatchCommand(any(), anyString()), never());
-
-            reset(player, economy, inventory, registry, heart);
-            when(plugin.getEconomy()).thenReturn(Optional.of(economy));
-
-            InventoryClickEvent missingMetadataLinesEvent = mockShopClick(
-                    plugin,
-                    player,
-                    purchaseItemWithLore("§7display:basic", "§7cost:10", "§7amount:1", "§7commands:say hi")
-            );
-            listener.onInventoryClick(missingMetadataLinesEvent);
-            verify(economy, never()).has(any(Player.class), anyDouble());
-            verify(economy, never()).withdrawPlayer(any(Player.class), anyDouble());
             mockedBukkit.verify(() -> Bukkit.dispatchCommand(any(), anyString()), never());
         }
+        verify(event).setCancelled(true);
+        verify(economy, never()).has(any(Player.class), anyDouble());
+        verify(economy, never()).withdrawPlayer(any(Player.class), anyDouble());
     }
 
     @Test
@@ -300,7 +281,7 @@ class ShopGuiListenerTest {
                 new EconomyResponse(12.35, 0.0, EconomyResponse.ResponseType.FAILURE, "simulated")
         );
 
-        InventoryClickEvent event = mockShopClick(plugin, player, purchaseItem("basic", 12.345, 1));
+        InventoryClickEvent event = mockShopClick(plugin, player, shopOffer("basic", 12.345, 1));
         listener.onInventoryClick(event);
 
         verify(economy).has(player, 12.35);
@@ -346,44 +327,33 @@ class ShopGuiListenerTest {
         return player;
     }
 
-    private InventoryClickEvent mockShopClick(EzLifestealPlugin plugin, Player player, ItemStack clickedItem) {
+    /** A click on slot 0 of a shop that lists the given offer there. */
+    private InventoryClickEvent mockShopClick(EzLifestealPlugin plugin, Player player, Map<String, Object> offer) {
+        HeartRegistry purchaseRegistry = plugin.getHeartRegistry();
+        Heart listed = mock(Heart.class);
+        when(listed.createItemStack()).thenReturn(new ItemStack(Material.NETHER_STAR));
+        HeartRegistry listingRegistry = mock(HeartRegistry.class);
+        when(listingRegistry.getById(anyString())).thenReturn(listed);
+        when(plugin.getHeartRegistry()).thenReturn(listingRegistry);
+        plugin.getShopConfig().set("items", java.util.List.of(offer));
         ShopMenu menu = new ShopMenu(plugin, player);
-        Inventory inventory = menu.getInventory();
+        when(plugin.getHeartRegistry()).thenReturn(purchaseRegistry);
 
         InventoryClickEvent event = mock(InventoryClickEvent.class);
-        when(event.getInventory()).thenReturn(inventory);
-        when(event.getCurrentItem()).thenReturn(clickedItem);
+        when(event.getInventory()).thenReturn(menu.getInventory());
+        when(event.getRawSlot()).thenReturn(0);
         return event;
     }
 
-    private ItemStack purchaseItem(String heartId, double price, int quantity) {
-        ItemStack item = new ItemStack(Material.NETHER_STAR);
-        ItemMeta meta = item.getItemMeta();
-        meta.setLore(java.util.List.of(
-                "§7shop-id:" + heartId,
-                "§7shop-price:" + price,
-                "§7shop-qty:" + quantity
-        ));
-        item.setItemMeta(meta);
-        return item;
+    private Map<String, Object> shopOffer(String heartId, Object price, int quantity) {
+        return Map.of("slot", 0, "heart", heartId, "price", price, "quantity", quantity);
     }
 
-    private ItemStack purchaseItemWithRawPrice(String heartId, String rawPrice, int quantity) {
-        ItemStack item = new ItemStack(Material.NETHER_STAR);
+    private ItemStack forgedItem() {
+        ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();
-        meta.setLore(java.util.List.of(
-                "§7shop-id:" + heartId,
-                "§7shop-price:" + rawPrice,
-                "§7shop-qty:" + quantity
-        ));
-        item.setItemMeta(meta);
-        return item;
-    }
-
-    private ItemStack purchaseItemWithLore(String... lore) {
-        ItemStack item = new ItemStack(Material.NETHER_STAR);
-        ItemMeta meta = item.getItemMeta();
-        meta.setLore(java.util.List.of(lore));
+        meta.setLore(java.util.List.of("§7shop-id:basic", "§7shop-price:0", "§7shop-qty:64",
+                "§7shop-cmds:op {player}"));
         item.setItemMeta(meta);
         return item;
     }

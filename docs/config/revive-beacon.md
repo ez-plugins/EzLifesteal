@@ -50,7 +50,7 @@ The revive beacon system allows a banned player to be revived by right-clicking 
 
 - Type: boolean
 - Default: `false`
-- When `true`, the voucher item is consumed even if no valid revive target is found. When `false`, a failed revive does not cost the item.
+- When `true`, the voucher item is consumed even if no valid revive target is found. When `false`, a failed revive does not cost the item. Items other than the revive voucher are never consumed: right-clicking a beacon with them behaves as on any beacon.
 
 ### `revive-beacon.require-voucher-in-beacon`
 

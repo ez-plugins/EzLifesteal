@@ -42,6 +42,36 @@ public class LifestealProfile {
         this.revision++;
     }
 
+    /**
+     * Spends hearts in one step, only when at least {@code min} would remain.
+     *
+     * @param amount hearts to spend
+     * @param min    hearts that have to remain
+     * @return whether the hearts were spent
+     */
+    public synchronized boolean tryRemoveHearts(double amount, double min) {
+        if (hearts - amount < min) {
+            return false;
+        }
+        removeHearts(amount, min);
+        return true;
+    }
+
+    /**
+     * Adds hearts in one step, only when all of them fit below {@code max}.
+     *
+     * @param amount hearts to add
+     * @param max    heart limit
+     * @return whether the hearts were added
+     */
+    public synchronized boolean tryAddHearts(double amount, double max) {
+        if (hearts + amount > max) {
+            return false;
+        }
+        addHearts(amount, max);
+        return true;
+    }
+
     public synchronized boolean isDirty() {
         return dirty;
     }

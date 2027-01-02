@@ -108,7 +108,9 @@ public class BountyService {
         if (refusal != null) {
             return new PlaceResult(refusal, current);
         }
-        placer.removeHearts(amount, heartsToKeep);
+        if (!placer.tryRemoveHearts(amount, heartsToKeep)) {
+            return new PlaceResult(PlaceStatus.INSUFFICIENT_HEARTS, current);
+        }
         lastPlacements.put(placer.getUniqueId(), clock.getAsLong());
         bounties.put(target, new Bounty(target, targetName, current + amount));
         persist();

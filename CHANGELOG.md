@@ -10,6 +10,21 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 
 ## [Unreleased]
 
+### Security
+
+- The heart shop only sells what `shop.yml` lists, by slot. Update as soon as possible.
+
+### Fixed
+
+- Team bank transfers no longer give back hearts the player lost while the transfer was being saved.
+- A team bank withdrawal that does not fit under the player's heart limit is refused instead of destroying the rest
+  (new message key `team-bank-player-full`).
+- YAML and MySQL storage no longer cap stored hearts at 40, so `max-hearts` above 40 survives a relog. Hearts already
+  cut to 40 cannot be recovered.
+- Revive beacons ignore items other than the revive voucher, so `consume-on-fail` can no longer consume them. This also
+  means other items open a non-whitelisted or not-yet-available beacon as usual.
+- MySQL storage starts on MySQL servers (the ban index used MariaDB-only syntax).
+
 ---
 
 ## [1.6.0] - 2026-12-29

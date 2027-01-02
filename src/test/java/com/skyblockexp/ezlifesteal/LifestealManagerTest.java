@@ -395,4 +395,27 @@ class LifestealManagerTest {
 
         throw new IllegalStateException("No max-health attribute constant available");
     }
+
+    @Test
+    void loadTopProfilesAsyncKeepsLeaderboardWithinConfiguredLimits() throws Exception {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            EzLifestealPlugin plugin = mock(EzLifestealPlugin.class);
+            when(plugin.getStorageExecutor()).thenReturn(executor);
+            ProfileRepository profileRepository = mock(ProfileRepository.class);
+            when(profileRepository.loadTopProfiles(2)).thenReturn(java.util.List.of(
+                    new LifestealProfile(UUID.randomUUID(), 999.0D),
+                    new LifestealProfile(UUID.randomUUID(), 55.0D)));
+            LifestealManager manager = new LifestealManager(plugin, profileRepository,
+                    mock(HealthAttributeResolver.class), 10.0, 1.0, 60.0, false, 0.0);
+
+            java.util.List<LifestealProfile> top = manager.loadTopProfilesAsync(2).get(1, TimeUnit.SECONDS);
+
+            assertEquals(60.0D, top.get(0).getHearts());
+            assertEquals(55.0D, top.get(1).getHearts());
+        }
+        finally {
+            executor.shutdownNow();
+        }
+    }
 }

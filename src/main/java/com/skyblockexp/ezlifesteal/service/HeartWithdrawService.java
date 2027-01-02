@@ -40,11 +40,10 @@ public class HeartWithdrawService {
         final LifestealProfile profile = profileOptional.get();
         final double withdrawAmount = withdrawHeart.getHearts() * count;
         final double minHearts = manager.getMinHearts();
-        if ((profile.getHearts() - withdrawAmount) < minHearts) {
+        if (!profile.tryRemoveHearts(withdrawAmount, minHearts)) {
             return WithdrawResult.insufficient();
         }
 
-        profile.removeHearts(withdrawAmount, minHearts);
         manager.saveProfileAsync(profile);
         manager.applyHearts(player, profile);
 

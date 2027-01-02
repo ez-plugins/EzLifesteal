@@ -10,6 +10,7 @@ import com.skyblockexp.ezlifesteal.storage.repository.TeamBankRepository;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -25,6 +26,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class TeamBankServiceTest {
+
+    private static final UUID TEAM_ID = UUID.randomUUID();
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
@@ -445,6 +448,7 @@ class TeamBankServiceTest {
         when(plugin.getPlugin()).thenReturn(ez);
         when(plugin.getLifestealManager()).thenReturn(manager);
         when(manager.getOrCreateProfile(playerId)).thenAnswer(i -> profileRepository.getOrCreate(playerId));
+        stubSave(manager, profileRepository);
         when(manager.getMinHearts()).thenReturn(1.0D);
         when(manager.getMaxHearts()).thenReturn(40.0D);
         when(plugin.getProfileRepository()).thenReturn(profileRepository);
@@ -475,6 +479,7 @@ class TeamBankServiceTest {
         when(ez.getStorageExecutor()).thenReturn(executor);
         when(plugin.getLifestealManager()).thenReturn(manager);
         when(manager.getOrCreateProfile(playerId)).thenAnswer(i -> profileRepository.getOrCreate(playerId));
+        stubSave(manager, profileRepository);
         when(manager.getMinHearts()).thenReturn(1.0D);
         when(manager.getMaxHearts()).thenReturn(40.0D);
         when(plugin.getProfileRepository()).thenReturn(profileRepository);
@@ -503,6 +508,7 @@ class TeamBankServiceTest {
         when(ez.getStorageExecutor()).thenReturn(executor);
         when(plugin.getLifestealManager()).thenReturn(manager);
         when(manager.getOrCreateProfile(playerId)).thenAnswer(i -> profileRepository.getOrCreate(playerId));
+        stubSave(manager, profileRepository);
         when(manager.getMinHearts()).thenReturn(1.0D);
         when(manager.getMaxHearts()).thenReturn(40.0D);
         when(plugin.getProfileRepository()).thenReturn(profileRepository);
@@ -588,5 +594,129 @@ class TeamBankServiceTest {
         assertEquals(TeamBankService.Status.INSUFFICIENT_PLAYER_HEARTS, result.status());
         assertEquals(1.0D, result.playerHearts());
         assertEquals(0.0D, result.bankHearts());
+    }
+
+    /** Regression: hearts lost while the transfer was saving were given back by the transfer. */
+    @Test
+    void depositKeepsHeartsThatChangedWhileItWasSaving() {
+        InMemoryProfileRepository profileRepository = new InMemoryProfileRepository();
+        UUID playerId = UUID.randomUUID();
+        profileRepository.save(new LifestealProfile(playerId, 11.0D));
+        LifestealProfile live = profileRepository.getOrCreate(playerId);
+        LifestealProfile cached = new LifestealProfile(playerId, live.getHearts());
+        InMemoryTeamBankRepository bankRepository = new InMemoryTeamBankRepository();
+        TeamBankService service = createServiceWithProfile(cached, profileRepository,
+                new HookedBankRepository(bankRepository, () -> cached.tryRemoveHearts(5.0D, 1.0D)));
+
+        TeamBankService.Result result = service.deposit(player(playerId), 5.0D).join();
+
+        assertEquals(TeamBankService.Status.SUCCESS, result.status());
+        assertEquals(1.0D, cached.getHearts());
+        assertEquals(1.0D, profileRepository.loadProfile(playerId).orElseThrow().getHearts());
+    }
+
+    /** Regression: the withdrawal emptied the bank but only filled the player up to the heart cap. */
+    @Test
+    void withdrawThatDoesNotFitUnderThePlayerCapIsRefused() {
+        InMemoryTeamBankRepository bankRepository = new InMemoryTeamBankRepository();
+        InMemoryProfileRepository profileRepository = new InMemoryProfileRepository();
+        UUID playerId = UUID.randomUUID();
+        UUID teamId = UUID.randomUUID();
+        profileRepository.save(new LifestealProfile(playerId, 39.0D));
+        bankRepository.save(new TeamBankAccount(teamId, 10.0D));
+
+        TeamBankService service =
+                createService(profileRepository, bankRepository, playerId, teamId, "Alpha", true, 100.0D);
+        TeamBankService.Result result = service.withdraw(player(playerId), 5.0D).join();
+
+        assertEquals(TeamBankService.Status.PLAYER_CAP_EXCEEDED, result.status());
+        assertEquals(39.0D, result.playerHearts());
+        assertEquals(10.0D, bankRepository.loadAccount(teamId).orElseThrow().getHearts());
+    }
+
+    @Test
+    void withdrawBankSaveFailureLeavesThePlayerUnchanged() {
+        InMemoryProfileRepository profileRepository = new InMemoryProfileRepository();
+        UUID playerId = UUID.randomUUID();
+        profileRepository.save(new LifestealProfile(playerId, 10.0D));
+        LifestealProfile cached = new LifestealProfile(playerId, 10.0D);
+        InMemoryTeamBankRepository bankRepository = new InMemoryTeamBankRepository();
+        bankRepository.save(new TeamBankAccount(TEAM_ID, 8.0D));
+        TeamBankService service = createServiceWithProfile(cached, profileRepository,
+                new HookedBankRepository(bankRepository, () -> {
+                    throw new IllegalStateException("write-fail");
+                }));
+
+        assertThrows(CompletionException.class, () -> service.withdraw(player(playerId), 3.0D).join());
+
+        assertEquals(10.0D, cached.getHearts());
+        assertEquals(8.0D, bankRepository.loadAccount(TEAM_ID).orElseThrow().getHearts());
+    }
+
+    @Test
+    void withdrawProfileSaveFailureRestoresTheBank() throws StorageException {
+        UUID playerId = UUID.randomUUID();
+        LifestealProfile cached = new LifestealProfile(playerId, 10.0D);
+        InMemoryTeamBankRepository bankRepository = new InMemoryTeamBankRepository();
+        bankRepository.save(new TeamBankAccount(TEAM_ID, 8.0D));
+        ProfileRepository failing = mock(ProfileRepository.class);
+        org.mockito.Mockito.doThrow(new StorageException("write-fail")).when(failing).saveProfile(any());
+        TeamBankService service = createServiceWithProfile(cached, failing, bankRepository);
+
+        assertThrows(CompletionException.class, () -> service.withdraw(player(playerId), 3.0D).join());
+
+        assertEquals(10.0D, cached.getHearts());
+        assertEquals(8.0D, bankRepository.loadAccount(TEAM_ID).orElseThrow().getHearts());
+    }
+
+    private TeamBankService createServiceWithProfile(LifestealProfile cached,
+                                                     ProfileRepository profileRepository,
+                                                     TeamBankRepository bankRepository) {
+        PluginAccessor plugin = mock(PluginAccessor.class);
+        LifestealManager manager = mock(LifestealManager.class);
+        EzLifestealPlugin ez = mock(EzLifestealPlugin.class);
+        when(plugin.getPlugin()).thenReturn(ez);
+        when(ez.getStorageExecutor()).thenReturn(executor);
+        when(plugin.getLifestealManager()).thenReturn(manager);
+        when(manager.getOrCreateProfile(cached.getUniqueId())).thenReturn(cached);
+        stubSave(manager, profileRepository);
+        when(manager.getMinHearts()).thenReturn(1.0D);
+        when(manager.getMaxHearts()).thenReturn(40.0D);
+        when(plugin.getProfileRepository()).thenReturn(profileRepository);
+        when(plugin.getTeamBankRepository()).thenReturn(bankRepository);
+        when(plugin.isTeamBankEnabled()).thenReturn(true);
+        when(plugin.getTeamBankMaxHeartsForTeam(any())).thenReturn(100.0D);
+        when(plugin.getLogger()).thenReturn(mock(java.util.logging.Logger.class));
+        return new TeamBankService(plugin,
+                p -> Optional.of(new TeamsApiTeamResolver.TeamContext(TEAM_ID, "Alpha")));
+    }
+
+    private static void stubSave(LifestealManager manager, ProfileRepository profileRepository) {
+        when(manager.saveProfileAsync(any())).thenAnswer(invocation -> {
+            LifestealProfile profile = invocation.getArgument(0);
+            try {
+                profileRepository.saveProfile(new LifestealProfile(profile.getUniqueId(), profile.getHearts()));
+                return CompletableFuture.completedFuture(null);
+            }
+            catch (StorageException exception) {
+                return CompletableFuture.failedFuture(exception);
+            }
+        });
+    }
+
+    /** Runs a hook before each bank write, standing in for something that happens during the transfer. */
+    private record HookedBankRepository(TeamBankRepository delegate, Runnable beforeSave)
+            implements TeamBankRepository {
+
+        @Override
+        public Optional<TeamBankAccount> loadAccount(UUID teamId) throws StorageException {
+            return delegate.loadAccount(teamId);
+        }
+
+        @Override
+        public void saveAccount(TeamBankAccount account) throws StorageException {
+            beforeSave.run();
+            delegate.saveAccount(account);
+        }
     }
 }
