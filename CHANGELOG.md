@@ -10,9 +10,13 @@ Release tags use the `v` prefix (e.g. `v1.1.0`).
 
 ## [Unreleased]
 
+---
+
+## [1.6.1] - 2027-01-02
+
 ### Security
 
-- The heart shop only sells what `shop.yml` lists, by slot. Update as soon as possible.
+- The heart shop only sells what `shop.yml` lists, by slot. Update as soon as possible: 1.6.0 and earlier are affected.
 
 ### Fixed
 
