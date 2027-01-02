@@ -68,4 +68,24 @@ class LifestealProfileTest {
         assertEquals(18.0, profile.getHearts());
         assertTrue(profile.isDirty());
     }
+
+    @Test
+    void tryRemoveHeartsOnlySpendsWhenTheFloorIsKept() {
+        LifestealProfile profile = new LifestealProfile(java.util.UUID.randomUUID(), 5.0D);
+
+        org.junit.jupiter.api.Assertions.assertFalse(profile.tryRemoveHearts(5.0D, 1.0D));
+        org.junit.jupiter.api.Assertions.assertEquals(5.0D, profile.getHearts());
+        org.junit.jupiter.api.Assertions.assertTrue(profile.tryRemoveHearts(4.0D, 1.0D));
+        org.junit.jupiter.api.Assertions.assertEquals(1.0D, profile.getHearts());
+    }
+
+    @Test
+    void tryAddHeartsOnlyAddsWhenAllOfThemFit() {
+        LifestealProfile profile = new LifestealProfile(java.util.UUID.randomUUID(), 39.0D);
+
+        org.junit.jupiter.api.Assertions.assertFalse(profile.tryAddHearts(2.0D, 40.0D));
+        org.junit.jupiter.api.Assertions.assertEquals(39.0D, profile.getHearts());
+        org.junit.jupiter.api.Assertions.assertTrue(profile.tryAddHearts(1.0D, 40.0D));
+        org.junit.jupiter.api.Assertions.assertEquals(40.0D, profile.getHearts());
+    }
 }

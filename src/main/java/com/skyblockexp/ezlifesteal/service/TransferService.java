@@ -102,7 +102,9 @@ public class TransferService {
         if (to.get().getHearts() + amount > manager.getMaxHearts()) {
             return new Result(Status.RECIPIENT_FULL, settings, 0.0D, 0L);
         }
-        from.get().removeHearts(amount, manager.getMinHearts());
+        if (!from.get().tryRemoveHearts(amount, manager.getMinHearts())) {
+            return new Result(Status.INSUFFICIENT_HEARTS, settings, 0.0D, 0L);
+        }
         to.get().addHearts(amount, manager.getMaxHearts());
         cooldowns.record(sender.getUniqueId());
         persistAndShow(manager, sender, from.get());

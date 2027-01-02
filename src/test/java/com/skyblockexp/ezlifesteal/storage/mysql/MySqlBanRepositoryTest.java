@@ -1,16 +1,20 @@
 package com.skyblockexp.ezlifesteal.storage.mysql;
 
 import com.skyblockexp.ezlifesteal.storage.BanRecord;
+import com.skyblockexp.ezlifesteal.storage.StorageException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
@@ -64,5 +68,29 @@ class MySqlBanRepositoryTest {
 
         verify(insertStatement).setString(1, uniqueId.toString());
         verify(deleteStatement).setString(1, uniqueId.toString());
+    }
+
+    @Test
+    void initAcceptsAnIndexThatAlreadyExists() throws Exception {
+        MySqlBanRepository repository = repositoryWhoseIndexFails(new SQLException("duplicate", "42000", 1061));
+
+        assertDoesNotThrow(repository::init);
+    }
+
+    @Test
+    void initReportsOtherIndexFailures() throws Exception {
+        MySqlBanRepository repository = repositoryWhoseIndexFails(new SQLException("denied", "42000", 1142));
+
+        assertThrows(StorageException.class, repository::init);
+    }
+
+    private static MySqlBanRepository repositoryWhoseIndexFails(SQLException failure) throws Exception {
+        MySqlStorageSupport support = mock(MySqlStorageSupport.class);
+        Connection connection = mock(Connection.class);
+        Statement statement = mock(Statement.class);
+        when(support.connection()).thenReturn(connection);
+        when(connection.createStatement()).thenReturn(statement);
+        when(statement.executeUpdate(startsWith("CREATE INDEX `"))).thenThrow(failure);
+        return new MySqlBanRepository(support, "lifesteal_bans");
     }
 }

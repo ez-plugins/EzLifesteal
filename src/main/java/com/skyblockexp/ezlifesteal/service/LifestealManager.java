@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 
@@ -92,7 +93,10 @@ public class LifestealManager {
     public CompletableFuture<List<LifestealProfile>> loadTopProfilesAsync(int limit) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                return profileRepository.loadTopProfiles(limit);
+                return profileRepository.loadTopProfiles(limit).stream()
+                        .map(profile -> new LifestealProfile(profile.getUniqueId(), HeartValueSanitizer
+                                .sanitize(profile.getHearts(), minHearts, defaultHearts, maxHearts)))
+                        .collect(Collectors.toList());
             }
             catch (StorageException exception) {
                 throw new CompletionException(exception);

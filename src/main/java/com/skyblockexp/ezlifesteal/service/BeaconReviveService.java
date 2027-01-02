@@ -72,6 +72,11 @@ public class BeaconReviveService {
         if (plugin.isReviveBeaconRequireSneak() && !player.isSneaking()) {
             return false;
         }
+        // Checked first: every failure below may consume the held item, which must therefore be the voucher.
+        final String configuredVoucherId = resolveVoucherHeartId();
+        if (configuredVoucherId == null || !configuredVoucherId.equalsIgnoreCase(extractHeartId(heldItem))) {
+            return false;
+        }
         if (plugin.isReviveBeaconWhitelistEnabled() && !isBeaconWhitelisted(clickedBlock.getLocation())) {
             maybeConsumeVoucherOnFailure(heldItem);
             sendFailure(player, "beacon-revive-not-whitelisted", "This beacon is not whitelisted for revive usage.");
@@ -88,16 +93,6 @@ public class BeaconReviveService {
             }
         }
 
-        final String configuredVoucherId = resolveVoucherHeartId();
-        if (configuredVoucherId == null) {
-            maybeConsumeVoucherOnFailure(heldItem);
-            return false;
-        }
-
-        final String heldHeartId = extractHeartId(heldItem);
-        if (heldHeartId == null || configuredVoucherId == null || !configuredVoucherId.equalsIgnoreCase(heldHeartId)) {
-            return false;
-        }
         if (plugin.isReviveBeaconRequireVoucherInBeacon()) {
             final double holdSeconds = Math.max(0.0D, plugin.getReviveBeaconVoucherHoldSeconds());
             if (holdSeconds > 0.0D) {

@@ -28,7 +28,8 @@ public final class TeamBankService {
         STORAGE_UNAVAILABLE,
         INSUFFICIENT_PLAYER_HEARTS,
         INSUFFICIENT_BANK_HEARTS,
-        BANK_CAP_EXCEEDED
+        BANK_CAP_EXCEEDED,
+        PLAYER_CAP_EXCEEDED
     }
 
     public record Result(Status status, double playerHearts, double bankHearts, String teamName) {
@@ -123,67 +124,10 @@ public final class TeamBankService {
         }
 
         final LifestealProfile profile = manager.getOrCreateProfile(player.getUniqueId());
-        final Object lock = teamLocks.computeIfAbsent(team.teamId(), ignored -> new Object());
-        synchronized (lock) {
+        final TeamBankLedger ledger = new TeamBankLedger(plugin, bankRepository, profileRepository, manager);
+        synchronized (teamLocks.computeIfAbsent(team.teamId(), ignored -> new Object())) {
             try {
-                final TeamBankAccount currentAccount = bankRepository.loadAccount(team.teamId())
-                        .orElseGet(() -> new TeamBankAccount(team.teamId(), 0.0D));
-                final double playerBefore = profile.getHearts();
-                final double bankBefore = currentAccount.getHearts();
-
-                // Compute target values without mutating in-memory state yet
-                double playerAfter = playerBefore;
-                double bankAfter = bankBefore;
-
-                if (deposit) {
-                    if (playerBefore - amount < manager.getMinHearts()) {
-                        return new Result(Status.INSUFFICIENT_PLAYER_HEARTS, playerBefore, bankBefore, team.teamName());
-                    }
-                    final double max = plugin.getTeamBankMaxHeartsForTeam(team.teamId());
-                    bankAfter = bankBefore + amount;
-                    if (bankAfter > max) {
-                        return new Result(Status.BANK_CAP_EXCEEDED, playerBefore, bankBefore, team.teamName());
-                    }
-                    playerAfter = playerBefore - amount;
-                }
-                else {
-                    if (bankBefore < amount) {
-                        return new Result(Status.INSUFFICIENT_BANK_HEARTS, playerBefore, bankBefore, team.teamName());
-                    }
-                    playerAfter = Math.min(manager.getMaxHearts(), playerBefore + amount);
-                    bankAfter = bankBefore - amount;
-                }
-
-                // Persist snapshots: save profile first, then bank. If bank save fails, rollback profile.
-                try {
-                    profileRepository.saveProfile(new LifestealProfile(profile.getUniqueId(), playerAfter));
-                }
-                catch (StorageException e) {
-                    throw new CompletionException(e);
-                }
-
-                try {
-                    final TeamBankAccount accountToSave = new TeamBankAccount(team.teamId(), bankAfter);
-                    bankRepository.saveAccount(accountToSave);
-                }
-                catch (StorageException bankEx) {
-                    // Attempt to rollback profile to previous value
-                    try {
-                        profileRepository.saveProfile(new LifestealProfile(profile.getUniqueId(), playerBefore));
-                    }
-                    catch (StorageException rollbackEx) {
-                        plugin.getLogger().severe("Failed to rollback profile after team bank save failure: " + rollbackEx.getMessage());
-                        throw new CompletionException(rollbackEx);
-                    }
-                    // Restore in-memory profile to persisted state
-                    profile.overwriteHeartsFromStorage(playerBefore);
-                    throw new CompletionException(bankEx);
-                }
-
-                // Both persisted successfully — update in-memory profile to match storage and report result.
-                profile.overwriteHeartsFromStorage(playerAfter);
-                final double finalBank = bankAfter;
-                return new Result(Status.SUCCESS, profile.getHearts(), finalBank, team.teamName());
+                return deposit ? ledger.deposit(profile, team, amount) : ledger.withdraw(profile, team, amount);
             }
             catch (StorageException exception) {
                 throw new CompletionException(exception);

@@ -17,6 +17,9 @@ import java.util.UUID;
 
 public class MySqlBanRepository implements BanRepository {
 
+    /** MySQL and MariaDB error code ER_DUP_KEYNAME. */
+    private static final int DUPLICATE_INDEX_NAME_ERROR = 1061;
+
     private final MySqlStorageSupport support;
 
     private final String tableName;
@@ -38,11 +41,28 @@ public class MySqlBanRepository implements BanRepository {
                     "`expires_at` TIMESTAMP NULL, " +
                     "`active` BOOLEAN NOT NULL DEFAULT TRUE" +
                     ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-            statement.executeUpdate("CREATE INDEX IF NOT EXISTS `" + tableName + "_active_created_idx` " +
-                    "ON `" + tableName + "` (`active`, `created_at`)");
+            createActiveIndex(statement);
         }
         catch (SQLException exception) {
             throw new StorageException("Unable to initialise MySQL ban storage", exception);
+        }
+    }
+
+    /**
+     * MySQL has no {@code CREATE INDEX IF NOT EXISTS}, so an index left by an earlier start is expected.
+     *
+     * @param statement open statement
+     * @throws SQLException when the index cannot be created for another reason
+     */
+    private void createActiveIndex(Statement statement) throws SQLException {
+        try {
+            statement.executeUpdate("CREATE INDEX `" + tableName + "_active_created_idx` " +
+                    "ON `" + tableName + "` (`active`, `created_at`)");
+        }
+        catch (SQLException exception) {
+            if (exception.getErrorCode() != DUPLICATE_INDEX_NAME_ERROR) {
+                throw exception;
+            }
         }
     }
 

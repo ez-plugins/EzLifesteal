@@ -92,8 +92,8 @@ class MySqlProfileRepositoryTest {
 
         assertEquals(10.0D, repository.loadProfile(UUID.randomUUID()).orElseThrow().getHearts());
         assertEquals(10.0D, repository.loadProfile(UUID.randomUUID()).orElseThrow().getHearts());
-        assertEquals(1.0D, repository.loadProfile(UUID.randomUUID()).orElseThrow().getHearts());
-        assertEquals(40.0D, repository.loadProfile(UUID.randomUUID()).orElseThrow().getHearts());
+        assertEquals(0.0D, repository.loadProfile(UUID.randomUUID()).orElseThrow().getHearts());
+        assertEquals(999.0D, repository.loadProfile(UUID.randomUUID()).orElseThrow().getHearts());
     }
 
     @Test
@@ -196,8 +196,8 @@ class MySqlProfileRepositoryTest {
         assertEquals(4, profiles.size());
         assertEquals(10.0D, profiles.get(0).getHearts());
         assertEquals(10.0D, profiles.get(1).getHearts());
-        assertEquals(1.0D, profiles.get(2).getHearts());
-        assertEquals(40.0D, profiles.get(3).getHearts());
+        assertEquals(0.0D, profiles.get(2).getHearts());
+        assertEquals(999.0D, profiles.get(3).getHearts());
     }
 
 

@@ -167,6 +167,8 @@ public final class TeamBankSubcommand implements Subcommand {
                     "You do not have enough hearts to deposit that amount.");
             case INSUFFICIENT_BANK_HEARTS -> sendOrFallback(plugin, sender, "team-bank-insufficient-bank-hearts",
                     "Your team bank does not have enough hearts.");
+            case PLAYER_CAP_EXCEEDED -> sendOrFallback(plugin, sender, "team-bank-player-full",
+                    "You cannot hold that many hearts.");
             case BANK_CAP_EXCEEDED -> {
                 final String configured = plugin.getMessageService().getMessage("team-bank-cap-exceeded");
                 if (configured != null && !configured.isBlank()) {

@@ -33,8 +33,14 @@ public class MySqlProfileRepository implements ProfileRepository {
     private final double maxHearts;
 
 
+    /**
+     * Only rejects negative and non-finite values: the configured heart limits are applied by LifestealManager.
+     *
+     * @param support connection source
+     * @param tableName profile table
+     */
     public MySqlProfileRepository(MySqlStorageSupport support, String tableName) {
-        this(support, tableName, 1.0D, 10.0D, 40.0D);
+        this(support, tableName, 0.0D, 10.0D, Double.MAX_VALUE);
     }
 
     public MySqlProfileRepository(MySqlStorageSupport support,

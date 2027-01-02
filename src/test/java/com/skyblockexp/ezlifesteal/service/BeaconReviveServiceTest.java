@@ -331,4 +331,23 @@ class BeaconReviveServiceTest {
         });
         return bukkit;
     }
+
+    /** Regression: any held item was consumed when a revive beacon refused the interaction. */
+    @Test
+    void itemThatIsNotTheReviveVoucherIsNeitherConsumedNorIntercepted() {
+        PluginAccessor plugin = basePlugin();
+        BeaconReviveService service = new BeaconReviveService(plugin);
+        Player player = mockPlayer("interactor", UUID.randomUUID());
+        Block beacon = mock(Block.class);
+        ItemStack diamonds = mock(ItemStack.class);
+        when(beacon.getType()).thenReturn(Material.BEACON);
+        when(plugin.isReviveBeaconEnabled()).thenReturn(true);
+        when(plugin.isReviveBeaconWhitelistEnabled()).thenReturn(true);
+        when(plugin.isReviveBeaconConsumeOnFail()).thenReturn(true);
+        when(plugin.getReviveBeaconVoucherHeartId()).thenReturn("revive");
+
+        assertFalse(service.tryHandleBeaconInteract(player, diamonds, beacon));
+
+        verify(diamonds, never()).setAmount(Mockito.anyInt());
+    }
 }

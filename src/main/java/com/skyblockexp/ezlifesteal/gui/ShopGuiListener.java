@@ -2,20 +2,16 @@ package com.skyblockexp.ezlifesteal.gui;
 
 import com.skyblockexp.ezlifesteal.config.Messages;
 import com.skyblockexp.ezlifesteal.compat.AdapterSupport;
-import com.skyblockexp.ezlifesteal.compat.ShopPersistentKeys;
 import com.skyblockexp.ezlifesteal.heart.Heart;
+import com.skyblockexp.ezlifesteal.model.ShopOffer;
 import com.skyblockexp.ezlifesteal.util.NumberFormatUtil;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.List;
 import net.milkbowl.vault.economy.Economy;
-import org.bukkit.ChatColor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataType;
 
 public class ShopGuiListener implements Listener {
     @EventHandler
@@ -24,81 +20,17 @@ public class ShopGuiListener implements Listener {
             return;
         }
         event.setCancelled(true);
-        if (event.getCurrentItem() == null) {
+        // Only the shop's own slots can be bought. Item lore and data are player-controlled and are never read.
+        final ShopOffer offer = menu.offerAt(event.getRawSlot()).orElse(null);
+        if (offer == null) {
             return;
         }
-        final ItemStack item = event.getCurrentItem();
-        final ItemMeta meta = item.getItemMeta();
-        if (meta == null) {
-            return;
-        }
-        String heartId = null;
-        double price = 0.0;
-        boolean invalidPrice = false;
-        int quantity = 1;
-        List<String> commands = null;
-
-        final var persistentDataContainer = meta.getPersistentDataContainer();
-        Double storedPrice = null;
-        Integer storedQuantity = null;
-        String storedCommands = null;
-        if (persistentDataContainer != null) {
-            heartId = persistentDataContainer.get(ShopPersistentKeys.shopIdKey(), PersistentDataType.STRING);
-            storedPrice = persistentDataContainer.get(ShopPersistentKeys.shopPriceKey(), PersistentDataType.DOUBLE);
-            storedQuantity =
-                persistentDataContainer.get(ShopPersistentKeys.shopQuantityKey(), PersistentDataType.INTEGER);
-            storedCommands =
-                persistentDataContainer.get(ShopPersistentKeys.shopCommandsKey(), PersistentDataType.STRING);
-        }
-
-        if (storedPrice != null) {
-            price = storedPrice;
-        }
-        if (storedQuantity != null) {
-            quantity = storedQuantity;
-        }
-        if (storedCommands != null && !storedCommands.isBlank()) {
-            commands = java.util.Arrays.asList(storedCommands.split(";;"));
-        }
-
-        if (heartId == null && meta.hasLore()) {
-            for (String line : meta.getLore()) {
-                final String plain = ChatColor.stripColor(line);
-                if (plain == null) {
-                    continue;
-                }
-                if (plain.startsWith("shop-id:")) {
-                    heartId = plain.substring(plain.indexOf(':') + 1);
-                }
-                else if (plain.startsWith("shop-price:")) {
-                    try {
-                        price = Double.parseDouble(plain.substring(plain.indexOf(':') + 1));
-                    }
-                    catch (Throwable ignored) {
-                        invalidPrice = true;
-                    }
-                }
-                else if (plain.startsWith("shop-qty:")) {
-                    try {
-                        quantity = Integer.parseInt(plain.substring(plain.indexOf(':') + 1));
-                    }
-                    catch (Throwable ignored) {
-                    }
-                }
-                else if (plain.startsWith("shop-cmds:")) {
-                    final String raw = plain.substring(plain.indexOf(':') + 1);
-                    if (raw != null && !raw.isBlank()) {
-                        commands = java.util.Arrays.asList(raw.split(";;"));
-                    }
-                }
-            }
-        }
-        if (heartId == null) {
-            return;
-        }
+        final String heartId = offer.heartId();
+        final double price = offer.price();
+        final int quantity = offer.quantity();
         final var plugin = menu.plugin;
         final var player = menu.viewer;
-        if (invalidPrice || !Double.isFinite(price) || price < 0.0) {
+        if (!Double.isFinite(price) || price < 0.0) {
             tell(menu, "shop-invalid-price", "", "This item has an invalid price and cannot be purchased.");
             return;
         }
@@ -131,18 +63,12 @@ public class ShopGuiListener implements Listener {
                     AdapterSupport.dropItemLeftoversAtPlayer(plugin, player, leftover);
                 }
                 tell(menu, "shop-purchased", NumberFormatUtil.formatCompact(chargeAmount), "Purchase successful for " + NumberFormatUtil.formatCompact(chargeAmount) + ".");
-                if (commands != null && !commands.isEmpty()) {
-                    {
+                for (String cmd : offer.commands()) {
+                    if (cmd.isBlank()) {
+                        continue;
                     }
-                    for (String cmd : commands) {
-                        {
-                        }
-                        if (cmd == null || cmd.isBlank()) {
-                            continue;
-                        }
-                        final String resolved = cmd.replace("{player}", player.getName());
-                        org.bukkit.Bukkit.dispatchCommand(org.bukkit.Bukkit.getConsoleSender(), resolved);
-                    }
+                    final String resolved = cmd.replace("{player}", player.getName());
+                    org.bukkit.Bukkit.dispatchCommand(org.bukkit.Bukkit.getConsoleSender(), resolved);
                 }
             }
             else {

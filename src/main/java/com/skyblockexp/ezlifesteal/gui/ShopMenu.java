@@ -1,13 +1,15 @@
 package com.skyblockexp.ezlifesteal.gui;
 
 import com.skyblockexp.ezlifesteal.EzLifestealPlugin;
-import com.skyblockexp.ezlifesteal.compat.ShopPersistentKeys;
 import com.skyblockexp.ezlifesteal.heart.Heart;
 import com.skyblockexp.ezlifesteal.heart.HeartRegistry;
+import com.skyblockexp.ezlifesteal.model.ShopOffer;
 import com.skyblockexp.ezlifesteal.util.NumberFormatUtil;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -18,7 +20,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
 public class ShopMenu extends AbstractSmurfMenu {
-    private static final String META_COMMAND_SEPARATOR = ";;";
+    private final Map<Integer, ShopOffer> offers = new HashMap<>();
 
     public ShopMenu(EzLifestealPlugin plugin, Player viewer) {
         super(
@@ -98,26 +100,25 @@ public class ShopMenu extends AbstractSmurfMenu {
                     effectiveLore
                             .add(ChatColor.GRAY + "Price: " + ChatColor.GOLD + NumberFormatUtil.formatCompact(price));
 
-                    meta.getPersistentDataContainer()
-                        .set(ShopPersistentKeys.shopIdKey(), PersistentDataType.STRING, heartId);
-                    meta.getPersistentDataContainer()
-                        .set(ShopPersistentKeys.shopPriceKey(), PersistentDataType.DOUBLE, price);
-                    meta.getPersistentDataContainer()
-                        .set(ShopPersistentKeys.shopQuantityKey(), PersistentDataType.INTEGER, quantity);
-                    if (commands != null && !commands.isEmpty()) {
-                        meta.getPersistentDataContainer()
-                            .set(ShopPersistentKeys.shopCommandsKey(), PersistentDataType.STRING,
-                                    String.join(META_COMMAND_SEPARATOR, commands));
-                    }
-
                     meta.setLore(effectiveLore);
                     item.setItemMeta(meta);
                 }
                 setItem(slot, item);
+                offers.put(slot, new ShopOffer(heartId, price, quantity, commands));
             }
             catch (Throwable ignored) {
             }
         }
+    }
+
+    /**
+     * Looks up what a clicked slot sells; slots in the player's own inventory never sell anything.
+     *
+     * @param rawSlot raw slot of the open view
+     * @return the offer in that slot, if any
+     */
+    Optional<ShopOffer> offerAt(int rawSlot) {
+        return Optional.ofNullable(offers.get(rawSlot));
     }
 
     @Override
